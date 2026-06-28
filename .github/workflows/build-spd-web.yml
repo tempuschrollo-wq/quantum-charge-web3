@@ -1,0 +1,38 @@
+name: Build SPD Web Bundle
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'vendor/shattered-pixel-dungeon/**'
+      - '.github/workflows/build-spd-web.yml'
+      - 'scripts/build-spd.sh'
+
+jobs:
+  build-spd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Build TeaVM release bundle
+        working-directory: vendor/shattered-pixel-dungeon
+        run: ./gradlew :web:buildWebReleaseBundle --no-daemon
+
+      - name: Stage public/spd output
+        run: |
+          rm -rf public/spd
+          mkdir -p public/spd
+          cp -R vendor/shattered-pixel-dungeon/web/build/release/webapp/. public/spd/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quantum-charge-spd-web
+          path: public/spd/
+          retention-days: 14

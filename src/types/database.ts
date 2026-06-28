@@ -171,6 +171,36 @@ export interface Database {
         }>;
         Relationships: [];
       };
+      hero_skin_payments: {
+        Row: {
+          id: string;
+          player_id: string;
+          hero_skin: string;
+          amount_usdc: number;
+          tx_signature: string;
+          payer_wallet: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          player_id: string;
+          hero_skin: string;
+          amount_usdc: number;
+          tx_signature: string;
+          payer_wallet: string;
+          created_at?: string;
+        };
+        Update: Partial<{
+          id?: string;
+          player_id: string;
+          hero_skin: string;
+          amount_usdc: number;
+          tx_signature: string;
+          payer_wallet: string;
+          created_at?: string;
+        }>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -234,6 +264,18 @@ export interface Database {
       };
       end_dungeon: {
         Args: { p_session_id: string; p_player_id: string; p_completed: boolean };
+        Returns: Json;
+      };
+      end_spd_run: {
+        Args: {
+          p_session_id: string;
+          p_player_id: string;
+          p_depth: number;
+          p_kills: number;
+          p_gold: number;
+          p_cleared: boolean;
+          p_survival_seconds?: number;
+        };
         Returns: Json;
       };
       get_dungeon_status: {

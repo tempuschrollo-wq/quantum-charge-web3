@@ -1,0 +1,81 @@
+/**
+ * Quantum Charge ↔ Shattered Pixel Dungeon embed bridge.
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+(function () {
+    const QC_SOURCE = 'quantum-charge-spd';
+    const QC_TARGET = 'quantum-charge-spd';
+
+    const params = new URLSearchParams(window.location.search);
+    const embedded =
+        params.get('embed') === 'quantum-charge' ||
+        (typeof window !== 'undefined' && window.self !== window.top);
+
+    function postToParent(type, payload) {
+        if (!embedded || !window.parent || window.parent === window) {
+            return;
+        }
+        window.parent.postMessage({ source: QC_SOURCE, type, payload }, '*');
+    }
+
+    function flattenInit(payload) {
+        if (!payload || typeof payload !== 'object') {
+            return null;
+        }
+        const power = payload.power || {};
+        return {
+            sessionId: payload.sessionId || null,
+            dungeonLevel: payload.dungeonLevel | 0,
+            targetDepth: payload.targetDepth | 0,
+            archetype: payload.archetype || 'fighter',
+            spdClass: payload.spdClass || 'WARRIOR',
+            ownedPremiumSkins: payload.ownedPremiumSkins || [],
+            premiumUnlocked: payload.premiumUnlocked === true,
+            premiumSkinId: payload.premiumSkinId || null,
+            heroSkinId: payload.heroSkinId || null,
+            usePremium: payload.usePremium === true,
+            hpBonus: power.hpBonus | 0,
+            strBonus: power.strBonus | 0,
+            defBonus: power.defBonus | 0,
+        };
+    }
+
+    window.__shpdQuantumCharge = {
+        embedded: embedded,
+        session: null,
+        notifyRunEnd: function (cleared, kills, depth, gold) {
+            postToParent('run-end', {
+                cleared: cleared === true,
+                kills: kills | 0,
+                depth: depth | 0,
+                gold: gold | 0,
+            });
+        },
+        notifyStats: function (kills, depth, gold) {
+            postToParent('stats', {
+                kills: kills | 0,
+                depth: depth | 0,
+                gold: gold | 0,
+            });
+        },
+        notifyReady: function () {
+            postToParent('ready', { version: 'quantum-charge-spd' });
+        },
+    };
+
+    window.addEventListener('message', function (event) {
+        const data = event.data;
+        if (!data || data.target !== QC_TARGET) {
+            return;
+        }
+        if (data.type === 'init') {
+            window.__shpdQuantumCharge.session = flattenInit(data.payload);
+        }
+    });
+
+    if (embedded) {
+        window.addEventListener('load', function () {
+            window.__shpdQuantumCharge.notifyReady();
+        });
+    }
+})();

@@ -14,6 +14,12 @@ dist-ssr
 .env
 .tmp-lpc
 
+# SPD TeaVM build artifacts (source stays in vendor/)
+vendor/shattered-pixel-dungeon/**/build/
+vendor/shattered-pixel-dungeon/.gradle/
+public/spd/*
+!public/spd/README.md
+
 # Editor
 .vscode/*
 !.vscode/extensions.json

@@ -18,6 +18,16 @@ cp .env.example .env
 npm run dev
 ```
 
+### Dungeon (Shattered Pixel Dungeon)
+
+Dungeon memakai **game asli** SPD via TeaVM (GPLv3). Build sekali dengan JDK 17+:
+
+```bash
+npm run build:spd
+```
+
+Lihat `LICENSE-SPD.md` dan `docs/SPD_ADAPTATION.md`.
+
 ## Supabase Setup
 
 1. Buat project di [supabase.com](https://supabase.com)

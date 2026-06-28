@@ -29,7 +29,21 @@ export type ApiResult<T> =
   | { success: true; data: T }
   | { success: false; message: string };
 
-export function mapPlayerRow(row: PlayerRow, personalBurn = 0): Player {
+async function fetchOwnedPremiumSkins(playerId: string): Promise<string[]> {
+  const { data, error } = await supabase
+    .from('hero_skin_payments')
+    .select('hero_skin')
+    .eq('player_id', playerId);
+
+  if (error || !data) return [];
+  return [...new Set(data.map((row) => row.hero_skin as string))];
+}
+
+export function mapPlayerRow(
+  row: PlayerRow,
+  personalBurn = 0,
+  ownedPremiumSkins: string[] = [],
+): Player {
   const archetype = row.archetype as ActiveArchetypeId | null;
   return {
     id: row.id,
@@ -49,7 +63,7 @@ export function mapPlayerRow(row: PlayerRow, personalBurn = 0): Player {
     hairColor: (row.hair_color as HairColor) ?? null,
     outfitColor: (row.outfit_color as OutfitColor) ?? null,
     heroSkinId: row.hero_skin ?? null,
-    ownedPremiumSkins: [],
+    ownedPremiumSkins,
     activeFoodBuff: null,
     baseStats: archetype
       ? computePlayerBaseStats(archetype, row.level, row.hero_skin)
@@ -93,12 +107,14 @@ export async function fetchPlayerByWallet(walletAddress: string): Promise<Player
 
   if (!data) return null;
 
+  const ownedPremiumSkins = await fetchOwnedPremiumSkins(data.id);
+
   await supabase
     .from('players')
     .update({ last_login: new Date().toISOString() })
     .eq('id', data.id);
 
-  return mapPlayerRow(data);
+  return mapPlayerRow(data, 0, ownedPremiumSkins);
 }
 
 export interface PlayerAppearance {
@@ -224,7 +240,8 @@ export async function fetchPlayerById(playerId: string): Promise<Player | null> 
     .maybeSingle();
 
   if (error || !data) return null;
-  return mapPlayerRow(data);
+  const ownedPremiumSkins = await fetchOwnedPremiumSkins(data.id);
+  return mapPlayerRow(data, 0, ownedPremiumSkins);
 }
 
 export async function updatePlayerUsername(

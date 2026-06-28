@@ -13,6 +13,8 @@ interface DungeonLobbyProps {
   onCooldown: boolean;
   cooldownSecondsRemaining: number;
   inDungeon: boolean;
+  selectedGate: number;
+  onSelectGate: (level: number) => void;
   onEnterField: () => void;
   enterLabel?: string;
 }
@@ -24,11 +26,14 @@ export function DungeonLobby({
   onCooldown,
   cooldownSecondsRemaining,
   inDungeon,
+  selectedGate,
+  onSelectGate,
   onEnterField,
   enterLabel = 'ENTER ROGUELIKE DUNGEON',
 }: DungeonLobbyProps) {
+  const selected = dungeons.find((d) => d.dungeonLevel === selectedGate) ?? dungeons[0];
   const canEnter =
-    energyStatus?.canEnterDungeon && !onCooldown && !inDungeon;
+    energyStatus?.canEnterDungeon && !onCooldown && !inDungeon && selected?.isUnlocked;
 
   return (
     <div className="dungeon-lobby">
@@ -95,6 +100,8 @@ export function DungeonLobby({
             ? 'RESUME RUN'
             : onCooldown
               ? `LOCKED · ${formatCooldown(cooldownSecondsRemaining)}`
+              : selected && !selected.isUnlocked
+                ? `NEED GEAR Lv.${selected.minGearLevel}+`
               : energyStatus && !energyStatus.hasEnoughEnergy
                 ? 'NOT ENOUGH ENERGY'
                 : enterLabel}
@@ -105,9 +112,14 @@ export function DungeonLobby({
         <p className="dungeon-lobby__gates-title">Dungeon Gates · $QUC Rewards</p>
         <div className="dungeon-lobby__gate-grid">
           {dungeons.map((d) => (
-            <div
+            <button
               key={d.dungeonLevel}
-              className={`dungeon-gate-card ${d.isUnlocked ? '' : 'dungeon-gate-card--locked'}`}
+              type="button"
+              disabled={!d.isUnlocked}
+              className={`dungeon-gate-card ${d.isUnlocked ? '' : 'dungeon-gate-card--locked'} ${
+                selectedGate === d.dungeonLevel ? 'dungeon-gate-card--selected' : ''
+              }`}
+              onClick={() => d.isUnlocked && onSelectGate(d.dungeonLevel)}
             >
               <p className="dungeon-gate-card__name">D{d.dungeonLevel} · {d.name}</p>
               <p className="dungeon-gate-card__diff">{d.difficulty}</p>
@@ -116,7 +128,7 @@ export function DungeonLobby({
                 {formatRewardRange(d.qucClearMin, d.qucClearMax)}
               </p>
               <p className="dungeon-gate-card__req">Gear Lv.{d.minGearLevel}+</p>
-            </div>
+            </button>
           ))}
         </div>
       </div>

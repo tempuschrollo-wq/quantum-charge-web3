@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:spd": "powershell -ExecutionPolicy Bypass -File scripts/build-spd.ps1",
     "lint": "eslint .",
     "preview": "vite preview"
   },

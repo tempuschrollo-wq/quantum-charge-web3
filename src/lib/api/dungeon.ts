@@ -123,6 +123,16 @@ function mapStats(raw: Record<string, unknown> | null): DungeonStats | null {
   };
 }
 
+export interface SpdRunEndInput {
+  sessionId: string;
+  playerId: string;
+  depth: number;
+  kills: number;
+  gold: number;
+  cleared: boolean;
+  survivalSeconds?: number;
+}
+
 function parseRpcError(error: { message: string }): string {
   const m = error.message;
   if (m.includes('cooldown')) return 'Dungeon cooldown active. Wait 30 minutes.';
@@ -189,13 +199,45 @@ export async function startDungeonInDb(
   const res = data as Record<string, unknown>;
   return {
     success: true,
-    message: `Dungeon ${dungeonLevel} started! Kill 20 mobs in 5 min.`,
+    message: `Gate ${dungeonLevel} started! Survive deeper for more $QUC.`,
     sessionId: res.session_id as string,
     dungeonLevel: res.dungeon_level as number,
     mobsRequired: res.mobs_required as number,
     mobSpawnSeconds: res.mob_spawn_seconds as number,
     newEnergy: res.new_energy as number,
     energySpent: res.energy_spent as number,
+  };
+}
+
+export async function endSpdRunInDb(input: SpdRunEndInput): Promise<EndDungeonResult> {
+  if (!isSupabaseConfigured) {
+    return { success: false, message: 'Supabase not configured.' };
+  }
+
+  const { data, error } = await supabase.rpc('end_spd_run', {
+    p_session_id: input.sessionId,
+    p_player_id: input.playerId,
+    p_depth: input.depth,
+    p_kills: input.kills,
+    p_gold: input.gold,
+    p_cleared: input.cleared,
+    p_survival_seconds: input.survivalSeconds ?? 0,
+  });
+
+  if (error) {
+    return { success: false, message: parseRpcError(error) };
+  }
+
+  const raw = data as Record<string, unknown>;
+  const cleared = raw.cleared as boolean;
+  const quc = (raw.quc_earned as number) ?? 0;
+  return {
+    ...mapEndResult(raw),
+    message: cleared
+      ? `Gate cleared! +${quc} $QUC`
+      : quc > 0
+        ? `Run ended · depth ${raw.spd_depth} · +${quc} $QUC`
+        : `Run ended · depth ${raw.spd_depth ?? 0} · no $QUC`,
   };
 }
 

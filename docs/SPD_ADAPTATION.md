@@ -1,38 +1,58 @@
-# Shattered Pixel Dungeon — Web Adaptation
+# Shattered Pixel Dungeon — Quantum Charge Web Embed
 
-Original: [00-Evan/shattered-pixel-dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) (Java / LibGDX, Android + desktop).
+## Approach
 
-Quantum Charge runs in **React + Vite** in the browser, so we cannot embed the Java game directly. This module ports the **core roguelike loop** into TypeScript:
+Quantum Charge runs the **real** Shattered Pixel Dungeon in the browser:
 
-## Implemented (SPD-inspired)
+- **Engine:** Java / LibGDX source from [broqdev/shattered-pixel-dungeon](https://github.com/broqdev/shattered-pixel-dungeon) (TeaVM web port)
+- **Upstream:** [00-Evan/shattered-pixel-dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) (GPLv3)
+- **Integration:** iframe at `/spd/index.html` + `postMessage` bridge
+- **Server load:** zero simulation — Supabase only handles energy, sessions, and rewards
 
-| Feature | Location |
-|---------|----------|
-| 5 regions (Sewers, Prison, Caves, City, Halls) | `src/lib/spd/spdTypes.ts` |
-| Procedural rooms + corridors | `src/lib/spd/spdGenerator.ts` |
-| Turn-based movement (WASD / click tile) | `src/lib/spd/spdEngine.ts` |
-| Bump-to-attack combat | `spdEngine.ts` |
-| Fog of war + explored tiles | `spdEngine.ts` |
-| Enemy chase AI | `spdEngine.ts` |
-| Stairs down / multi-floor descent | `SpdDungeonGame.tsx` |
-| Canvas pixel rendering | `src/lib/spd/spdRenderer.ts` |
-| Energy + $QUC wrapper | `DungeonPage.tsx` + `useDungeon` |
+The old TypeScript canvas placeholder (`src/lib/spd/*`) has been removed.
 
-## Not yet ported from SPD
+## Build the dungeon bundle
 
-- Items, inventory, scrolls, potions on ground
-- Hunger, armor tiers, talent trees
-- Full enemy bestiary (100+ mobs)
-- Boss floors, quests, alchemy
-- Original tile sprites & sound
+Requires **JDK 17+**.
 
-## Future: deeper port
+```bash
+npm run build:spd
+```
 
-1. Extract SPD tile sprites (with license attribution) into `public/spd/`
-2. Map SPD entity IDs to our archetype stats
-3. Optional Phaser layer for animations
-4. Sync dungeon kills with Supabase `dungeon_sessions` RPC
+Output: `public/spd/` (served by Vite as static files).
 
-## License note
+CI: `.github/workflows/build-spd-web.yml` builds on push to `vendor/shattered-pixel-dungeon/**`.
 
-Shattered Pixel Dungeon is GPLv3. If you ship commercial assets or code derived from SPD source, comply with GPL. Our engine is **inspired by mechanics** and written fresh in TypeScript — consult legal review before redistributing SPD art/code directly.
+## Architecture
+
+```
+DungeonPage (React)
+  └── SpdDungeonEmbed (iframe)
+        └── /spd/index.html  ← TeaVM compile of full SPD
+              └── quantum-charge-bridge.js
+                    postMessage ↔ useDungeon (energy, $QUC)
+```
+
+### Bridge events
+
+| Direction | Type | Purpose |
+|-----------|------|---------|
+| iframe → parent | `ready` | bundle loaded |
+| iframe → parent | `stats` | kills / gold / depth (future) |
+| iframe → parent | `run-end` | death or amulet victory |
+| parent → iframe | `init` | session metadata |
+
+Java hooks: `GameScene.gameOver()`, `AmuletScene` win → `QuantumCharge.notifyRunEnd()`.
+
+## Branding
+
+- Browser tab title: **Quantum Charge**
+- In-game version string: **Quantum Charge · SPD 3.3.8**
+- Overlay badge on canvas when embedded
+- About screen credits block for Quantum Charge + SPD attribution
+
+## License
+
+GPLv3 — full source in `vendor/shattered-pixel-dungeon/`. See `LICENSE-SPD.md`.
+
+Please support the original game at https://shatteredpixel.com

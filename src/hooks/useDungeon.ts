@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   endDungeonInDb,
+  endSpdRunInDb,
   fetchDungeonStatus,
   startDungeonInDb,
 } from '@/lib/api';
@@ -28,6 +29,8 @@ import {
   rollClearQuc,
   rollMobKillRewards,
 } from '@/utils/dungeon';
+import { previewSpdGoldExp, previewSpdQucReward } from '@/lib/spd/rewards';
+import type { SpdRunEndPayload } from '@/lib/spd/messages';
 import { buildDemoEnergyStatus, grantEnergyFromExp } from '@/utils/energy';
 import { getMinGearLevelForDungeon } from '@/utils/gear';
 
@@ -380,6 +383,82 @@ export function useDungeon() {
     [player, playerMinGear, status, isOfflineMode, refreshStatus, applyPlayerUpdate],
   );
 
+  const endSpdDungeon = useCallback(
+    async (payload: SpdRunEndPayload): Promise<EndDungeonResult> => {
+      const session = status?.activeSession;
+      if (!player || !session) {
+        return { success: false, message: 'No active session.' };
+      }
+
+      setIsActioning(true);
+      try {
+        if (isOfflineMode || !isSupabaseConfigured) {
+          const { gold, exp } = previewSpdGoldExp(
+            session.dungeonLevel,
+            payload.depth,
+            payload.kills,
+            payload.gold,
+          );
+          const quc = previewSpdQucReward(
+            session.dungeonLevel,
+            payload.depth,
+            payload.kills,
+            payload.cleared,
+          );
+          const cleared = payload.cleared || payload.depth >= 4 + session.dungeonLevel * 2;
+          const newExp = player.exp + exp;
+          const energyGrant = grantEnergyFromExp(player.energy, player.expEnergyBuffer, exp);
+
+          const result: EndDungeonResult = {
+            success: true,
+            message: quc > 0 ? `+${quc} $QUC (Demo)` : 'Run ended (Demo)',
+            status: payload.cleared ? 'completed' : 'abandoned',
+            cleared,
+            dungeonLevel: session.dungeonLevel,
+            totalMobsKilled: payload.kills,
+            goldEarned: gold,
+            expEarned: exp,
+            qucEarned: quc,
+            newGold: player.gold + gold,
+            newQucBalance: player.qucBalance + quc,
+            newExp,
+            newEnergy: energyGrant.energy,
+            energyGained: energyGrant.energyGained,
+            expEnergyBuffer: energyGrant.expEnergyBuffer,
+          };
+
+          demoSessionRef.current = null;
+          setDemoCooldownUntil(Date.now() + DUNGEON_COOLDOWN_MINUTES * 60 * 1000);
+          applyEndResult(result);
+          await refreshStatus();
+          return result;
+        }
+
+        const result = await endSpdRunInDb({
+          sessionId: session.sessionId,
+          playerId: player.id,
+          depth: payload.depth,
+          kills: payload.kills,
+          gold: payload.gold,
+          cleared: payload.cleared,
+        });
+        if (result.success) applyEndResult(result);
+        await refreshStatus();
+        return result;
+      } finally {
+        setIsActioning(false);
+      }
+    },
+    [
+      player,
+      status?.activeSession,
+      isOfflineMode,
+      applyEndResult,
+      refreshStatus,
+      setDemoCooldownUntil,
+    ],
+  );
+
   const endDungeon = useCallback(
     async (completed: boolean): Promise<EndDungeonResult> => {
       const session = status?.activeSession;
@@ -482,6 +561,7 @@ export function useDungeon() {
     playerMinGear,
     startDungeon,
     endDungeon,
+    endSpdDungeon,
     reload: refreshStatus,
   };
 }

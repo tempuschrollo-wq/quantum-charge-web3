@@ -5,11 +5,14 @@ import { formatNumber, formatQuc } from '@/utils/gear';
 interface DungeonStatsPanelProps {
   stats: DungeonStats | null;
   isLoading: boolean;
+  compact?: boolean;
 }
 
-export function DungeonStatsPanel({ stats, isLoading }: DungeonStatsPanelProps) {
+export function DungeonStatsPanel({ stats, isLoading, compact = false }: DungeonStatsPanelProps) {
   if (isLoading && !stats) {
-    return (
+    return compact ? (
+      <span className="dungeon-inline-stat dungeon-inline-stat--loading">Stats…</span>
+    ) : (
       <PixelPanel title="Dungeon Stats">
         <p className="text-[7px] text-dungeon-muted text-center py-4 animate-pulse">Loading...</p>
       </PixelPanel>
@@ -17,10 +20,22 @@ export function DungeonStatsPanel({ stats, isLoading }: DungeonStatsPanelProps) 
   }
 
   if (!stats) {
-    return (
+    return compact ? (
+      <span className="dungeon-inline-stat">Highest: — · Clears: 0</span>
+    ) : (
       <PixelPanel title="Dungeon Stats">
         <p className="text-[7px] text-dungeon-muted text-center py-4">No dungeon data yet</p>
       </PixelPanel>
+    );
+  }
+
+  if (compact) {
+    return (
+      <span className="dungeon-inline-stat">
+        Highest: <span className="text-dungeon-quc">D{stats.highestCleared || '—'}</span>
+        {' · '}
+        Clears: <span className="text-dungeon-gold">{stats.totalClears}</span>
+      </span>
     );
   }
 
@@ -42,10 +57,27 @@ export function DungeonStatsPanel({ stats, isLoading }: DungeonStatsPanelProps) 
 
 interface DungeonHistoryProps {
   stats: DungeonStats | null;
+  compact?: boolean;
 }
 
-export function DungeonHistory({ stats }: DungeonHistoryProps) {
+export function DungeonHistory({ stats, compact = false }: DungeonHistoryProps) {
   const logs = stats?.recentLogs ?? [];
+
+  if (compact) {
+    if (logs.length === 0) {
+      return <span className="dungeon-inline-stat">Recent: no runs yet</span>;
+    }
+    const log = logs[0];
+    return (
+      <span className="dungeon-inline-stat">
+        Recent: D{log.dungeonLevel} {log.cleared ? '✓' : '✗'}
+        {' · '}
+        <span className="text-dungeon-gold">+{formatNumber(log.goldReward)} G</span>
+        {' · '}
+        <span className="text-dungeon-quc">+{formatQuc(log.qucReward)}</span>
+      </span>
+    );
+  }
 
   return (
     <PixelPanel title="Recent Runs">
