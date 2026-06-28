@@ -1,0 +1,71 @@
+import { useState } from 'react';
+import type { NavPage } from '@/types';
+import { CharacterCreation } from '@/components/character/CharacterCreation';
+import { GameShell } from '@/components/layout/GameShell';
+import { usePlayerData } from '@/hooks/usePlayerData';
+import { DungeonPage } from '@/pages/DungeonPage';
+import { MonsterPage } from '@/pages/MonsterPage';
+import { HeroShopPage } from '@/pages/HeroShopPage';
+import { HomePage } from '@/pages/HomePage';
+import { MerchantPage } from '@/pages/MerchantPage';
+import { WalletPage } from '@/pages/WalletPage';
+
+function renderPage(page: NavPage) {
+  switch (page) {
+    case 'home':
+      return <HomePage />;
+    case 'heroes':
+      return <HeroShopPage />;
+    case 'dungeon':
+      return <DungeonPage />;
+    case 'monster':
+      return <MonsterPage />;
+    case 'merchant':
+      return <MerchantPage />;
+    case 'wallet':
+      return <WalletPage />;
+  }
+}
+
+export function App() {
+  const [currentPage, setCurrentPage] = useState<NavPage>('home');
+  const { needsNewPlayer, connected, isLoading, isOfflineMode, player } = usePlayerData();
+
+  const showCharacterCreation = connected && !isLoading && needsNewPlayer;
+  const showSessionLoading = connected && isLoading;
+
+  const handleCharacterCreated = () => {
+    setCurrentPage('home');
+  };
+
+  return (
+    <>
+      <GameShell
+        currentPage={currentPage}
+        onNavigate={setCurrentPage}
+        isLoading={showSessionLoading}
+        isOfflineMode={isOfflineMode}
+      >
+        {renderPage(currentPage)}
+      </GameShell>
+
+      {showSessionLoading && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 pointer-events-none">
+          <p className="text-[10px] text-dungeon-muted animate-pulse">Loading adventurer data…</p>
+        </div>
+      )}
+
+      {showCharacterCreation && (
+        <CharacterCreation
+          title="Welcome to Quantum Charge"
+          subtitle="Pick your name, class, and gender. Premium heroes unlock in Hero Gallery later."
+          onComplete={handleCharacterCreated}
+        />
+      )}
+
+      {!showCharacterCreation && connected && !isLoading && player?.archetype && (
+        <span className="sr-only">Player session active: {player.archetype}</span>
+      )}
+    </>
+  );
+}
