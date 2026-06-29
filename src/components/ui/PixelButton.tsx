@@ -13,6 +13,7 @@ const variantClass: Record<PixelButtonVariant, string> = {
   danger: 'pixel-btn-danger',
 };
 
+/** @deprecated Prefer `Button` — kept for gradual migration */
 export function PixelButton({
   variant = 'default',
   className = '',
@@ -20,7 +21,7 @@ export function PixelButton({
   ...props
 }: PixelButtonProps) {
   return (
-    <button className={`pixel-btn ${variantClass[variant]} ${className}`} {...props}>
+    <button className={`qc-btn pixel-btn ${variantClass[variant]} ${className}`.trim()} {...props}>
       {children}
     </button>
   );

@@ -23,10 +23,13 @@
             return null;
         }
         const power = payload.power || {};
+        const gate = payload.dungeonLevel | 0;
+        const gateLevel = gate > 0 ? gate : Math.max(1, parseInt(params.get('gate') || '1', 10) || 1);
+        const targetDepth = (payload.targetDepth | 0) || 4 + gateLevel * 2;
         return {
             sessionId: payload.sessionId || null,
-            dungeonLevel: payload.dungeonLevel | 0,
-            targetDepth: payload.targetDepth | 0,
+            dungeonLevel: gateLevel,
+            targetDepth: targetDepth,
             archetype: payload.archetype || 'fighter',
             spdClass: payload.spdClass || 'WARRIOR',
             ownedPremiumSkins: payload.ownedPremiumSkins || [],
@@ -40,9 +43,28 @@
         };
     }
 
+    function seedSessionFromQuery() {
+        const gate = Math.max(1, parseInt(params.get('gate') || '1', 10) || 1);
+        return {
+            sessionId: null,
+            dungeonLevel: gate,
+            targetDepth: 4 + gate * 2,
+            archetype: 'fighter',
+            spdClass: 'WARRIOR',
+            ownedPremiumSkins: [],
+            premiumUnlocked: false,
+            premiumSkinId: null,
+            heroSkinId: null,
+            usePremium: false,
+            hpBonus: 0,
+            strBonus: 0,
+            defBonus: 0,
+        };
+    }
+
     window.__shpdQuantumCharge = {
         embedded: embedded,
-        session: null,
+        session: embedded ? seedSessionFromQuery() : null,
         notifyRunEnd: function (cleared, kills, depth, gold) {
             postToParent('run-end', {
                 cleared: cleared === true,

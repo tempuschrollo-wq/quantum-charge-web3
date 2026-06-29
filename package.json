@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:spd": "npm run ensure:spd && vite",
+    "ensure:spd": "powershell -ExecutionPolicy Bypass -File scripts/ensure-spd.ps1",
     "build": "tsc -b && vite build",
     "build:spd": "powershell -ExecutionPolicy Bypass -File scripts/build-spd.ps1",
     "lint": "eslint .",

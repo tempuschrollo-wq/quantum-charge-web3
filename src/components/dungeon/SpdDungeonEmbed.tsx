@@ -29,6 +29,8 @@ interface SpdDungeonEmbedProps {
   onAbandon: () => void;
 }
 
+const BUNDLE_PROBE_MS = 8000;
+
 export function SpdDungeonEmbed({
   player,
   gears,
@@ -41,6 +43,7 @@ export function SpdDungeonEmbed({
   onAbandon,
 }: SpdDungeonEmbedProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const readyRef = useRef(false);
   const [iframeReady, setIframeReady] = useState(false);
   const [bundleMissing, setBundleMissing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -48,16 +51,37 @@ export function SpdDungeonEmbed({
   const targetDepth = gateTargetDepth(dungeonLevel);
 
   useEffect(() => {
+    readyRef.current = false;
+    setIframeReady(false);
+    setBundleMissing(false);
+    setLoadError(null);
+
     let cancelled = false;
-    fetch(iframeSrc, { method: 'HEAD' })
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), BUNDLE_PROBE_MS);
+
+    fetch(iframeSrc, { method: 'GET', signal: controller.signal, cache: 'no-store' })
       .then((res) => {
         if (!cancelled && !res.ok) setBundleMissing(true);
       })
       .catch(() => {
-        if (!cancelled) setBundleMissing(true);
-      });
+        /* Network abort or dev-server quirks — let iframe try loading anyway */
+      })
+      .finally(() => window.clearTimeout(timer));
+
+    const readyFallback = window.setTimeout(() => {
+      if (!cancelled && !readyRef.current) {
+        setLoadError(
+          'Dungeon is taking longer than expected. If this persists, run npm run build:spd once.',
+        );
+      }
+    }, 20000);
+
     return () => {
       cancelled = true;
+      controller.abort();
+      window.clearTimeout(timer);
+      window.clearTimeout(readyFallback);
     };
   }, [iframeSrc]);
 
@@ -104,7 +128,9 @@ export function SpdDungeonEmbed({
       if (!isSpdInboundMessage(event.data)) return;
 
       if (event.data.type === 'ready') {
+        readyRef.current = true;
         setIframeReady(true);
+        setLoadError(null);
         postInit();
         return;
       }
@@ -134,7 +160,14 @@ export function SpdDungeonEmbed({
 
   useEffect(() => {
     if (iframeReady) postInit();
-  }, [iframeReady, postInit]);
+  }, [iframeReady, postInit, usePremiumHero]);
+
+  const handleIframeLoad = () => {
+    postInit();
+    window.setTimeout(() => {
+      if (!iframeReady) postInit();
+    }, 500);
+  };
 
   if (bundleMissing) {
     return (
@@ -145,8 +178,7 @@ export function SpdDungeonEmbed({
         </p>
         <pre className="spd-embed__cmd">npm run build:spd</pre>
         <p className="spd-embed__copy">
-          Output akan disalin ke <code>public/spd/</code>. Lihat{' '}
-          <code>docs/SPD_ADAPTATION.md</code> untuk lisensi GPL dan detail build.
+          Atau jalankan dev dengan auto-check: <code>npm run dev:spd</code>
         </p>
         <PixelButton variant="default" onClick={onAbandon}>
           ← Kembali ke Gate Lobby
@@ -178,6 +210,7 @@ export function SpdDungeonEmbed({
         title="Quantum Charge Dungeon"
         src={iframeSrc}
         allow="autoplay; fullscreen"
+        onLoad={handleIframeLoad}
         onError={() => setLoadError('Gagal memuat dungeon web bundle.')}
       />
     </div>

@@ -8,7 +8,7 @@ interface SidebarProps {
 
 export function Sidebar({ currentPage, onNavigate }: SidebarProps) {
   return (
-    <aside className="game-sidebar">
+    <aside className="game-sidebar" aria-label="Main navigation">
       <div className="game-sidebar__brand">
         <p className="game-sidebar__logo">QUANTUM</p>
         <p className="game-sidebar__season">CHARGE</p>
@@ -27,8 +27,11 @@ export function Sidebar({ currentPage, onNavigate }: SidebarProps) {
                       type="button"
                       className={`game-sidebar__link ${active ? 'game-sidebar__link--active' : ''}`}
                       onClick={() => onNavigate(item.id)}
+                      aria-current={active ? 'page' : undefined}
                     >
-                      <span className="game-sidebar__icon">{item.icon}</span>
+                      <span className="game-sidebar__icon" aria-hidden>
+                        {item.icon}
+                      </span>
                       <span>{item.label}</span>
                     </button>
                   </li>
@@ -40,7 +43,7 @@ export function Sidebar({ currentPage, onNavigate }: SidebarProps) {
       </nav>
 
       <div className="game-sidebar__footer">
-        <p className="game-sidebar__tagline">Semi-Idle RPG · Web3</p>
+        <p className="game-sidebar__tagline">Semi-idle RPG · Web3</p>
       </div>
     </aside>
   );

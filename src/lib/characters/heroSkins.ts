@@ -148,6 +148,17 @@ export const HERO_SKINS: HeroSkin[] = [
     statBonus: { attack: 0, defense: 1, intelligence: 5, agility: 2 },
     tagline: 'Trickster Archmage — raw spell power.',
   },
+  {
+    id: 'roxxy',
+    name: 'Roxxy',
+    archetype: 'mage',
+    gender: 'female',
+    imagePath: '/female-mage-roxxy.png',
+    tier: 'premium',
+    usdcCost: PREMIUM_HERO_USDC_COST,
+    statBonus: { attack: 1, defense: 2, intelligence: 4, agility: 2 },
+    tagline: 'Star Sorceress — arcane burst and control.',
+  },
 ];
 
 const skinById = new Map(HERO_SKINS.map((s) => [s.id, s]));

@@ -18,9 +18,9 @@ export function GearSlotCard({ gear, selected, onClick }: GearSlotCardProps) {
       className={`pixel-slot ${selected ? 'pixel-slot-selected' : ''} ${interactive ? 'cursor-pointer hover:border-dungeon-border-light' : 'cursor-default'}`}
       title={getGearSlotLabel(gear.slot)}
     >
-      <span className="text-lg leading-none">{getGearSlotIcon(gear.slot)}</span>
-      <span className="text-[7px] text-dungeon-muted">{getGearSlotLabel(gear.slot)}</span>
-      <span className="text-[8px] text-dungeon-quc">Lv.{gear.level}</span>
+      <span className="text-xl leading-none">{getGearSlotIcon(gear.slot)}</span>
+      <span className="gear-slot-card__label">{getGearSlotLabel(gear.slot)}</span>
+      <span className="gear-slot-card__level">Lv.{gear.level}</span>
     </button>
   );
 }

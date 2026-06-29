@@ -1,7 +1,10 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-pixel: 'Press Start 2P', monospace;
+  --font-pixel: 'Chakra Petch', 'DM Sans', sans-serif;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Chakra Petch', 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --color-dungeon-bg: #0a0a12;
   --color-dungeon-panel: #1a1428;
@@ -19,23 +22,19 @@
 
 @layer base {
   * {
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
+    box-sizing: border-box;
   }
 
   body {
-    @apply bg-dungeon-bg text-dungeon-text font-pixel text-[10px] leading-relaxed antialiased;
+    @apply bg-dungeon-bg text-dungeon-text antialiased;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.55;
     min-height: 100vh;
     overflow: hidden;
     background-image:
-      radial-gradient(ellipse at 50% 0%, rgba(88, 28, 135, 0.25) 0%, transparent 60%),
-      repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 2px,
-        rgba(0, 0, 0, 0.15) 2px,
-        rgba(0, 0, 0, 0.15) 4px
-      );
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(88, 28, 135, 0.22) 0%, transparent 55%),
+      radial-gradient(ellipse 60% 40% at 100% 100%, rgba(94, 234, 212, 0.04) 0%, transparent 45%);
   }
 
   #root {
@@ -205,7 +204,7 @@
 }
 
 .character-creation-panel {
-  max-height: min(92vh, 520px);
+  max-height: min(96vh, 580px);
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -3102,3 +3101,6 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Design system overrides — must load last to win cascade */
+@import './design-system.css';

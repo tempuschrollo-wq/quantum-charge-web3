@@ -36,7 +36,7 @@ export function InventoryPanel({
   compact = false,
 }: InventoryPanelProps) {
   return (
-    <div className={`inventory-panel ${compact ? 'inventory-panel--compact' : ''}`}>
+    <div className={`inventory-panel qc-panel ${compact ? 'inventory-panel--compact' : ''}`}>
       <div className="inventory-panel__header">
         <p className="inventory-panel__title">Inventory</p>
         <div className="inventory-panel__currencies">

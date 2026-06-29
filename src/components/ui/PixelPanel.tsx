@@ -7,12 +7,13 @@ interface PixelPanelProps {
   children: ReactNode;
 }
 
+/** @deprecated Prefer `Panel` — kept for gradual migration */
 export function PixelPanel({ title, highlight, className = '', children }: PixelPanelProps) {
   return (
-    <div className={`pixel-panel p-4 scanline-overlay ${highlight ? 'pixel-panel-highlight' : ''} ${className}`}>
-      {title && (
-        <h2 className="text-[9px] text-dungeon-accent mb-3 tracking-wide uppercase">{title}</h2>
-      )}
+    <div
+      className={`qc-panel pixel-panel ${highlight ? 'qc-panel--highlight pixel-panel-highlight' : ''} ${className}`.trim()}
+    >
+      {title && <h2 className="qc-panel__title">{title}</h2>}
       {children}
     </div>
   );

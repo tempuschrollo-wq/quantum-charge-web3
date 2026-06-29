@@ -50,8 +50,8 @@ export function GearDisplay() {
       </div>
 
       {selected && (
-        <div className="w-full text-[8px] space-y-1 border-t-2 border-dungeon-border pt-3">
-          <p className="text-dungeon-accent">{getGearSlotLabel(selected.slot)} Stats</p>
+        <div className="gear-display__stats">
+          <p className="text-dungeon-accent font-semibold">{getGearSlotLabel(selected.slot)} stats</p>
           <p>
             ATK: <span className="text-dungeon-gold">{selected.attack}</span>
           </p>

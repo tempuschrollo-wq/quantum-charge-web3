@@ -20,13 +20,16 @@ export function GearUpgradePanel({
   onSlotChange,
 }: GearUpgradePanelProps) {
   const { gears, player, canUpgrade, upgradeGear, getUpgradeCost } = useGear();
+  const embedded = variant === 'embedded';
   const [selectedSlot, setSelectedSlot] = useState<GearSlot>(initialSlot);
   const [message, setMessage] = useState<string | null>(null);
   const [isUpgrading, setIsUpgrading] = useState(false);
 
+  const activeSlot = embedded ? initialSlot : selectedSlot;
+
   useEffect(() => {
-    setSelectedSlot(initialSlot);
-  }, [initialSlot]);
+    if (!embedded) setSelectedSlot(initialSlot);
+  }, [initialSlot, embedded]);
 
   const pickSlot = (slot: GearSlot) => {
     setSelectedSlot(slot);
@@ -34,15 +37,15 @@ export function GearUpgradePanel({
     setMessage(null);
   };
 
-  const gear = gears[selectedSlot];
+  const gear = gears[activeSlot];
   const cost = getUpgradeCost(gear.level);
   const atMax = gear.level >= getMaxGearLevel();
-  const affordable = canUpgrade(selectedSlot);
+  const affordable = canUpgrade(activeSlot);
 
   const handleUpgrade = async () => {
     setIsUpgrading(true);
     setMessage(null);
-    const result = await upgradeGear(selectedSlot);
+    const result = await upgradeGear(activeSlot);
     setMessage(result.message);
     setIsUpgrading(false);
   };
@@ -53,18 +56,20 @@ export function GearUpgradePanel({
         Burn $QUC to upgrade gear. Price scales from USD base (~$1 per level step).
       </p>
 
-      <div className="gear-upgrade__slots">
-        {SLOTS.map((slot) => (
-          <PixelButton
-            key={slot}
-            variant={selectedSlot === slot ? 'primary' : 'default'}
-            onClick={() => pickSlot(slot)}
-            className="gear-upgrade__slot-btn"
-          >
-            {getGearSlotLabel(slot)} Lv.{gears[slot].level}
-          </PixelButton>
-        ))}
-      </div>
+      {!embedded && (
+        <div className="gear-upgrade__slots">
+          {SLOTS.map((slot) => (
+            <PixelButton
+              key={slot}
+              variant={activeSlot === slot ? 'primary' : 'default'}
+              onClick={() => pickSlot(slot)}
+              className="gear-upgrade__slot-btn"
+            >
+              {getGearSlotLabel(slot)} Lv.{gears[slot].level}
+            </PixelButton>
+          ))}
+        </div>
+      )}
 
       <div className="gear-upgrade__cost">
         <p>

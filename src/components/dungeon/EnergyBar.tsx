@@ -14,26 +14,24 @@ export function EnergyBar({ status, compact = false }: EnergyBarProps) {
   const enough = status.hasEnoughEnergy;
 
   return (
-    <PixelPanel title={compact ? undefined : 'Energy'} className={compact ? '!p-2' : undefined}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex-1 min-w-[120px]">
-          <div className="flex justify-between text-[7px] mb-1">
+    <PixelPanel title={compact ? undefined : 'Energy'} className={compact ? '!p-3' : undefined}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex-1 min-w-[8rem]">
+          <div className="energy-bar__row">
             <span className={enough ? 'text-dungeon-accent' : 'text-dungeon-danger'}>
               {status.energy} / {status.maxEnergy}
             </span>
-            <span className="text-dungeon-muted">
-              Dungeon: {DUNGEON_ENERGY_COST} ⚡
-            </span>
+            <span className="text-dungeon-muted">Dungeon: {DUNGEON_ENERGY_COST} ⚡</span>
           </div>
-          <div className="h-2 bg-dungeon-bg border border-dungeon-border">
+          <div className="energy-bar__track">
             <div
-              className={`h-full transition-all ${enough ? 'bg-dungeon-accent' : 'bg-dungeon-danger'}`}
+              className={`energy-bar__fill ${enough ? 'bg-dungeon-accent' : 'bg-dungeon-danger'}`}
               style={{ width: `${pct}%` }}
             />
           </div>
         </div>
         {!compact && (
-          <p className="text-[7px] text-dungeon-muted">
+          <p className="energy-bar__hint">
             +1 ⚡ per {EXP_PER_ENERGY} EXP
             <br />
             Next: {status.expToNextEnergy} EXP
@@ -41,9 +39,7 @@ export function EnergyBar({ status, compact = false }: EnergyBarProps) {
         )}
       </div>
       {!status.hasEnoughEnergy && (
-        <p className="text-[7px] text-dungeon-danger mt-1">
-          Need {DUNGEON_ENERGY_COST} energy to enter a dungeon.
-        </p>
+        <p className="energy-bar__warn">Need {DUNGEON_ENERGY_COST} energy to enter a dungeon.</p>
       )}
     </PixelPanel>
   );

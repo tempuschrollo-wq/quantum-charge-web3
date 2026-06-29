@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ActiveArchetypeId } from '@/types/archetype';
-import { PixelButton } from '@/components/ui/PixelButton';
-import { PixelPanel } from '@/components/ui/PixelPanel';
+import { Button } from '@/components/ui/Button';
+import { Panel } from '@/components/ui/Panel';
 import { useArchetype } from '@/hooks/useArchetype';
 import { getActiveArchetypes, getArchetype } from '@/utils/archetype';
 
@@ -29,95 +29,86 @@ export function ArchetypePanel() {
   };
 
   return (
-    <PixelPanel title="Archetype">
+    <Panel title="Archetype" className="archetype-panel">
       {current && (
-        <div className="space-y-2 text-[8px]">
-          <div className="flex items-center gap-3">
-            <span className="text-3xl">{current.icon}</span>
+        <div className="archetype-panel__current">
+          <div className="archetype-panel__header">
+            <span className="archetype-panel__icon" aria-hidden>
+              {current.icon}
+            </span>
             <div>
-              <p className="text-dungeon-accent">{current.name}</p>
-              <p className="text-[7px] text-dungeon-muted">{current.primaryWeapon}</p>
+              <p className="archetype-panel__name">{current.name}</p>
+              <p className="archetype-panel__weapon">{current.primaryWeapon}</p>
             </div>
           </div>
 
           {player.baseStats && (
-            <div className="grid grid-cols-2 gap-1 mt-2">
-              <p>ATK: <span className="text-dungeon-gold">{player.baseStats.attack}</span></p>
-              <p>DEF: <span className="text-dungeon-gold">{player.baseStats.defense}</span></p>
-              <p>INT: <span className="text-dungeon-quc">{player.baseStats.intelligence}</span></p>
-              <p>AGI: <span className="text-dungeon-success">{player.baseStats.agility}</span></p>
+            <div className="archetype-panel__stats">
+              <p>
+                ATK: <span className="text-dungeon-gold">{player.baseStats.attack}</span>
+              </p>
+              <p>
+                DEF: <span className="text-dungeon-gold">{player.baseStats.defense}</span>
+              </p>
+              <p>
+                INT: <span className="text-dungeon-quc">{player.baseStats.intelligence}</span>
+              </p>
+              <p>
+                AGI: <span className="text-dungeon-success">{player.baseStats.agility}</span>
+              </p>
             </div>
           )}
 
-          <div className="pixel-divider" />
-
           {!showChange ? (
-            <PixelButton
+            <Button
               variant="default"
-              className="w-full text-[7px]"
+              className="archetype-panel__change-btn"
+              disabled={!canChangeArchetype && !premiumUnlocked}
               onClick={() => setShowChange(true)}
             >
-              {premiumUnlocked
-                ? 'CHANGE ARCHETYPE (FREE)'
-                : `CHANGE ARCHETYPE (${changeCost.qucAmount} $QUC)`}
-            </PixelButton>
+              Change archetype
+            </Button>
           ) : (
-            <div className="space-y-2">
-              <p className="text-[7px] text-dungeon-burn">
-                {premiumUnlocked
-                  ? 'Premium hero owned — swap any class for free.'
-                  : `Burns ${changeCost.qucAmount} $QUC (~$${changeCost.usdEstimate}) — permanent`}
-              </p>
-              <div className="flex flex-wrap gap-2">
+            <div className="archetype-panel__picker">
+              <p className="archetype-panel__picker-label">Select new class</p>
+              <div className="archetype-panel__options">
                 {active.map((arch) => (
-                  <PixelButton
+                  <button
                     key={arch.id}
-                    variant={selected === arch.id ? 'primary' : 'default'}
-                    className="text-[7px]"
+                    type="button"
+                    className={`archetype-panel__option ${selected === arch.id ? 'archetype-panel__option--selected' : ''}`}
                     onClick={() => setSelected(arch.id as ActiveArchetypeId)}
                   >
-                    {arch.icon} {arch.name}
-                  </PixelButton>
+                    <span aria-hidden>{arch.icon}</span> {arch.name}
+                  </button>
                 ))}
               </div>
-              <div className="flex gap-2">
-                <PixelButton
-                  variant="primary"
-                  disabled={!selected || !canChangeArchetype || isProcessing}
-                  onClick={handleChange}
-                  className="flex-1 text-[7px]"
-                >
-                  {isProcessing ? 'SWAPPING...' : 'CONFIRM CHANGE'}
-                </PixelButton>
-                <PixelButton
+              <p className="archetype-panel__cost">
+                {premiumUnlocked
+                  ? 'Free swap (premium hero owned)'
+                  : `Burn ${changeCost.qucAmount} $QUC (~$${changeCost.usdEstimate})`}
+              </p>
+              <div className="archetype-panel__actions">
+                <Button variant="primary" disabled={!selected || isProcessing} onClick={handleChange}>
+                  Confirm
+                </Button>
+                <Button
                   variant="default"
+                  disabled={isProcessing}
                   onClick={() => {
                     setShowChange(false);
                     setSelected(null);
-                    setMessage(null);
                   }}
-                  className="text-[7px]"
                 >
-                  CANCEL
-                </PixelButton>
+                  Cancel
+                </Button>
               </div>
-              {!canChangeArchetype && !premiumUnlocked && (
-                <p className="text-[7px] text-dungeon-danger text-center">
-                  Need {changeCost.qucAmount} $QUC to change archetype
-                </p>
-              )}
             </div>
           )}
 
-          {message && (
-            <p
-              className={`text-[7px] text-center ${message.includes('burned') || message.includes('Changed') || message.includes('free') || message.includes('Premium') ? 'text-dungeon-success' : 'text-dungeon-danger'}`}
-            >
-              {message}
-            </p>
-          )}
+          {message && <p className="archetype-panel__message">{message}</p>}
         </div>
       )}
-    </PixelPanel>
+    </Panel>
   );
 }

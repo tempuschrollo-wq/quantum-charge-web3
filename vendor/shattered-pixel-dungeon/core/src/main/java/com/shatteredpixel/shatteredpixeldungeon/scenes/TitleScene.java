@@ -28,18 +28,21 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BannerSprites;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Fireball;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.multiplayer.WebMultiplayer;
 import com.shatteredpixel.shatteredpixeldungeon.quantumcharge.QuantumCharge;
+import com.shatteredpixel.shatteredpixeldungeon.quantumcharge.QuantumChargeSession;
 import com.shatteredpixel.shatteredpixeldungeon.quantumcharge.QuantumChargeUi;
 import com.shatteredpixel.shatteredpixeldungeon.services.news.News;
 import com.shatteredpixel.shatteredpixeldungeon.services.updates.AvailableUpdateData;
 import com.shatteredpixel.shatteredpixeldungeon.services.updates.Updates;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ExitButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.IconButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuantumChargeTitleBackground;
@@ -186,6 +189,10 @@ public class TitleScene extends PixelScene {
 		btnPlay = new StyledButton(GREY_TR, Messages.get(this, "enter")){
 			@Override
 			protected void onClick() {
+				if (QuantumCharge.embedded()) {
+					beginQuantumChargeGateRun();
+					return;
+				}
 				ArrayList<GamesInProgress.Info> games = GamesInProgress.checkAll();
 				webParityLog("title enter games=" + games.size()
 						+ " route=" + (games.isEmpty() ? "heroSelect" : "startScene"));
@@ -358,25 +365,27 @@ public class TitleScene extends PixelScene {
 			btnFade.visible = false;
 		}
 
-		PointerArea fadeResetter = new PointerArea(0, 0, Camera.main.width, Camera.main.height) {
-			@Override
-			public boolean onSignal(PointerEvent event) {
-				if (event != null && event.type == PointerEvent.Type.UP && !btnPlay.active){
-					parent.add(new Tweener(parent, 0.5f) {
-						@Override
-						protected void updateValues(float progress) {
-							uiAlpha = progress;
-							updateFade();
-							if (progress >= 1){
-								btnFade.enable(true);
+		if (!qcEmbed) {
+			PointerArea fadeResetter = new PointerArea(0, 0, Camera.main.width, Camera.main.height) {
+				@Override
+				public boolean onSignal(PointerEvent event) {
+					if (event != null && event.type == PointerEvent.Type.UP && !btnPlay.active){
+						parent.add(new Tweener(parent, 0.5f) {
+							@Override
+							protected void updateValues(float progress) {
+								uiAlpha = progress;
+								updateFade();
+								if (progress >= 1){
+									btnFade.enable(true);
+								}
 							}
-						}
-					});
+						});
+					}
+					return false;
 				}
-				return false;
-			}
-		};
-		add(fadeResetter);
+			};
+			add(fadeResetter);
+		}
 
 		if (DeviceCompat.isDesktop()) {
 			btnExit = new ExitButton();
@@ -392,6 +401,28 @@ public class TitleScene extends PixelScene {
 		}
 
 		fadeIn();
+
+		if (qcEmbed) {
+			uiAlpha = 1f;
+			updateFade();
+		}
+	}
+
+	/** Embed: sync QC session from parent and descend immediately (skip SPD save slots). */
+	private void beginQuantumChargeGateRun() {
+		if (Game.platform != null) {
+			Game.platform.syncQuantumChargeSession();
+		}
+		HeroClass heroClass = QuantumChargeSession.get().spdClass;
+		GamesInProgress.selectedClass = heroClass;
+		GamesInProgress.randomizedClass = false;
+		GamesInProgress.curSlot = 1;
+		Dungeon.hero = null;
+		Dungeon.daily = Dungeon.dailyReplay = false;
+		Dungeon.initSeed();
+		ActionIndicator.clearAction();
+		InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
+		Game.switchScene(InterlevelScene.class);
 	}
 
 	private float uiAlpha;

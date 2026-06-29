@@ -14,7 +14,7 @@ export function DungeonStatsPanel({ stats, isLoading, compact = false }: Dungeon
       <span className="dungeon-inline-stat dungeon-inline-stat--loading">Stats…</span>
     ) : (
       <PixelPanel title="Dungeon Stats">
-        <p className="text-[7px] text-dungeon-muted text-center py-4 animate-pulse">Loading...</p>
+        <p className="dungeon-stats__empty animate-pulse">Loading…</p>
       </PixelPanel>
     );
   }
@@ -24,7 +24,7 @@ export function DungeonStatsPanel({ stats, isLoading, compact = false }: Dungeon
       <span className="dungeon-inline-stat">Highest: — · Clears: 0</span>
     ) : (
       <PixelPanel title="Dungeon Stats">
-        <p className="text-[7px] text-dungeon-muted text-center py-4">No dungeon data yet</p>
+        <p className="dungeon-stats__empty">No dungeon data yet</p>
       </PixelPanel>
     );
   }
@@ -41,13 +41,13 @@ export function DungeonStatsPanel({ stats, isLoading, compact = false }: Dungeon
 
   return (
     <PixelPanel title="Dungeon Stats">
-      <div className="grid grid-cols-2 gap-2 text-[8px]">
+      <div className="dungeon-stats__grid">
         <p>
-          Highest Clear:{' '}
+          Highest clear:{' '}
           <span className="text-dungeon-quc">D{stats.highestCleared || '—'}</span>
         </p>
         <p>
-          Total Clears:{' '}
+          Total clears:{' '}
           <span className="text-dungeon-gold">{stats.totalClears}</span>
         </p>
       </div>
@@ -82,14 +82,14 @@ export function DungeonHistory({ stats, compact = false }: DungeonHistoryProps) 
   return (
     <PixelPanel title="Recent Runs">
       {logs.length === 0 ? (
-        <p className="text-[7px] text-dungeon-muted text-center py-4">
-          No dungeon runs yet. Clear a dungeon to earn Gold & $QUC!
+        <p className="dungeon-history__empty">
+          No dungeon runs yet. Clear a dungeon to earn gold and $QUC.
         </p>
       ) : (
-        <div className="space-y-2 max-h-48 overflow-y-auto">
+        <div className="dungeon-history__list">
           {logs.map((log) => (
-            <div key={log.id} className="pixel-panel p-2 text-[7px]">
-              <div className="flex justify-between">
+            <div key={log.id} className="dungeon-history__item qc-panel">
+              <div className="dungeon-history__row">
                 <span className="text-dungeon-accent">
                   D{log.dungeonLevel} {log.cleared ? '✓' : '✗'}
                 </span>
@@ -97,7 +97,7 @@ export function DungeonHistory({ stats, compact = false }: DungeonHistoryProps) 
                   {new Date(log.playedAt).toLocaleDateString()}
                 </span>
               </div>
-              <p className="text-dungeon-gold mt-1">+{formatNumber(log.goldReward)} Gold</p>
+              <p className="text-dungeon-gold mt-1">+{formatNumber(log.goldReward)} gold</p>
               <p className="text-dungeon-quc">+{formatQuc(log.qucReward)}</p>
               {log.gearLevelAtPlay !== null && (
                 <p className="text-dungeon-muted mt-1">Gear Lv.{log.gearLevelAtPlay} at play</p>

@@ -29,9 +29,11 @@ function renderPage(page: NavPage) {
 
 export function App() {
   const [currentPage, setCurrentPage] = useState<NavPage>('home');
-  const { needsNewPlayer, connected, isLoading, isOfflineMode, player } = usePlayerData();
+  const { needsNewPlayer, needsArchetypeSelection, connected, isLoading, isOfflineMode, player } =
+    usePlayerData();
 
-  const showCharacterCreation = connected && !isLoading && needsNewPlayer;
+  const showCharacterCreation =
+    connected && !isLoading && (needsNewPlayer || needsArchetypeSelection);
   const showSessionLoading = connected && isLoading;
 
   const handleCharacterCreated = () => {
@@ -50,8 +52,8 @@ export function App() {
       </GameShell>
 
       {showSessionLoading && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 pointer-events-none">
-          <p className="text-[10px] text-dungeon-muted animate-pulse">Loading adventurer data…</p>
+        <div className="qc-loading-overlay" role="status" aria-live="polite">
+          <p className="qc-loading-overlay__text">Loading adventurer data…</p>
         </div>
       )}
 

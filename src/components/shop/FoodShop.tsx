@@ -48,7 +48,7 @@ export function FoodShop() {
               disabled={isBuying || gold < food.price}
               onClick={() => handleBuy(food.id)}
             >
-              {gold < food.price ? 'NOT ENOUGH GOLD' : 'BUY & EAT'}
+              {gold < food.price ? 'Not enough gold' : 'Buy & eat'}
             </PixelButton>
           </article>
         ))}

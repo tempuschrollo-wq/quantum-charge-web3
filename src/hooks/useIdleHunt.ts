@@ -5,7 +5,16 @@ import { usePlayerStore } from '@/stores/playerStore';
 import { applyFoodBuffToStats } from '@/utils/buffs';
 import { getAverageGearLevel } from '@/utils/gear';
 
-const TICK_MS = 100;
+const ATTACK_INTERVAL_MS = 720;
+const CRIT_CHANCE = 0.18;
+const CRIT_MULT = 1.75;
+
+export interface HuntDamageHit {
+  id: number;
+  amount: number;
+  isCrit: boolean;
+  side: 'player' | 'mob';
+}
 
 export function useIdleHunt() {
   const player = usePlayerStore((s) => s.player);
@@ -15,25 +24,35 @@ export function useIdleHunt() {
 
   const [mob, setMob] = useState<SpawnedIdleMob | null>(null);
   const [sessionKills, setSessionKills] = useState(0);
-  const [totalKills, setTotalKills] = useState(0);
   const [log, setLog] = useState<string | null>(null);
   const [running, setRunning] = useState(true);
+  const [hits, setHits] = useState<HuntDamageHit[]>([]);
   const sessionBuffUsed = useRef(false);
   const mobRef = useRef<SpawnedIdleMob | null>(null);
+  const hitId = useRef(0);
 
-  const computeDps = useCallback(() => {
-    if (!player?.baseStats || !player.archetype) return 5;
+  const computeHitDamage = useCallback(() => {
+    if (!player?.baseStats || !player.archetype) return { damage: 12, isCrit: false };
     const buffed = applyFoodBuffToStats(player.baseStats, player.activeFoodBuff);
     const gear = getAverageGearLevel(gears);
     const archMult =
       player.archetype === 'fighter' ? 1.2 : player.archetype === 'mage' ? 1.15 : 1.1;
-    return Math.max(
-      3,
-      (buffed.attack + buffed.intelligence * 0.25 + gears.weapon.attack + gear * 2) *
-        archMult *
-        0.35,
+    const base = Math.round(
+      (buffed.attack + buffed.intelligence * 0.35 + gears.weapon.attack + gear * 3) * archMult,
     );
+    const variance = 0.88 + Math.random() * 0.24;
+    const isCrit = Math.random() < CRIT_CHANCE;
+    const damage = Math.max(8, Math.round(base * variance * (isCrit ? CRIT_MULT : 1)));
+    return { damage, isCrit };
   }, [player, gears]);
+
+  const pushHit = useCallback((amount: number, isCrit: boolean) => {
+    const id = ++hitId.current;
+    setHits((prev) => [...prev.slice(-5), { id, amount, isCrit, side: 'player' }]);
+    window.setTimeout(() => {
+      setHits((prev) => prev.filter((h) => h.id !== id));
+    }, 900);
+  }, []);
 
   const spawn = useCallback(() => {
     const level = player?.level ?? 1;
@@ -62,7 +81,6 @@ export function useIdleHunt() {
 
     applyPlayerUpdate({ gold: player.gold + gold, exp: player.exp + exp });
     setSessionKills((k) => k + 1);
-    setTotalKills((k) => k + 1);
     setLog(`+${gold} Gold · +${exp} EXP`);
     spawn();
   }, [player, applyPlayerUpdate, consumeFoodBuffRun, spawn]);
@@ -76,9 +94,9 @@ export function useIdleHunt() {
     const id = setInterval(() => {
       const current = mobRef.current;
       if (!current) return;
-      const dps = computeDps();
-      const dmg = dps * (TICK_MS / 1000);
-      const nextHp = current.hp - dmg;
+      const { damage, isCrit } = computeHitDamage();
+      pushHit(damage, isCrit);
+      const nextHp = Math.max(0, Math.round(current.hp - damage));
       if (nextHp <= 0) {
         onKill();
       } else {
@@ -86,25 +104,23 @@ export function useIdleHunt() {
         mobRef.current = updated;
         setMob(updated);
       }
-    }, TICK_MS);
+    }, ATTACK_INTERVAL_MS);
     return () => clearInterval(id);
-  }, [running, player, computeDps, onKill]);
+  }, [running, player, computeHitDamage, onKill, pushHit]);
 
   useEffect(() => {
     sessionBuffUsed.current = false;
     spawn();
   }, [player?.level, spawn]);
 
-  const dps = computeDps();
-
   return {
     mob,
-    dps,
+    hits,
     sessionKills,
-    totalKills,
     log,
     running,
     setRunning,
     playerLevel: player?.level ?? 1,
+    player,
   };
 }

@@ -1,4 +1,5 @@
 import { CharacterPreview } from '@/components/character/CharacterPreview';
+import { Panel } from '@/components/ui/Panel';
 import { playerToCustomization } from '@/utils/character';
 import { usePlayerStore } from '@/stores/playerStore';
 import { getArchetype } from '@/utils/archetype';
@@ -9,9 +10,9 @@ export function CharacterHeroCard() {
 
   if (!player?.archetype) {
     return (
-      <div className="character-hero raven-panel">
+      <Panel>
         <p className="character-hero__empty">Connect wallet and create your character.</p>
-      </div>
+      </Panel>
     );
   }
 
@@ -19,7 +20,7 @@ export function CharacterHeroCard() {
   const premiumUnlocked = hasPremiumUnlock(player.ownedPremiumSkins);
 
   return (
-    <div className="character-hero raven-panel">
+    <Panel className="character-hero">
       <div className="character-hero__preview">
         <CharacterPreview customization={playerToCustomization(player)} variant="stage" />
       </div>
@@ -29,16 +30,24 @@ export function CharacterHeroCard() {
         </p>
         {player.baseStats && (
           <div className="character-hero__stats">
-            <span>ATK <b>{player.baseStats.attack}</b></span>
-            <span>DEF <b>{player.baseStats.defense}</b></span>
-            <span>INT <b>{player.baseStats.intelligence}</b></span>
-            <span>AGI <b>{player.baseStats.agility}</b></span>
+            <span>
+              ATK <b>{player.baseStats.attack}</b>
+            </span>
+            <span>
+              DEF <b>{player.baseStats.defense}</b>
+            </span>
+            <span>
+              INT <b>{player.baseStats.intelligence}</b>
+            </span>
+            <span>
+              AGI <b>{player.baseStats.agility}</b>
+            </span>
           </div>
         )}
         {premiumUnlocked && (
-          <p className="character-hero__premium">✨ Premium hero — free archetype swap unlocked</p>
+          <p className="character-hero__premium">Premium hero owned — free archetype swap unlocked</p>
         )}
       </div>
-    </div>
+    </Panel>
   );
 }

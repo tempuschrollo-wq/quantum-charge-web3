@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { GearSlot } from '@/types';
+import { Panel } from '@/components/ui/Panel';
 import { GearSlotCard } from '@/components/gear/GearSlotCard';
 import { GearUpgradePanel } from '@/components/gear/GearUpgradePanel';
 import { getGearSlotLabel } from '@/utils/gear';
@@ -16,9 +17,7 @@ export function GearLoadoutPanel() {
   if (!player?.archetype) return null;
 
   return (
-    <div className="gear-loadout raven-panel">
-      <p className="gear-loadout__title">Equipment</p>
-
+    <Panel title="Equipment" className="gear-loadout">
       <div className="gear-loadout__slots">
         {SLOTS.map((slot) => (
           <GearSlotCard
@@ -31,17 +30,17 @@ export function GearLoadoutPanel() {
       </div>
 
       <div className="gear-loadout__detail">
-        <p className="gear-loadout__slot-label">{getGearSlotLabel(selectedSlot)}</p>
-        {selected && (
-          <div className="gear-loadout__stats">
-            <span>ATK <b>{selected.attack}</b></span>
-            <span>DEF <b>{selected.defense}</b></span>
-            <span>Lv.<b>{selected.level}</b></span>
-          </div>
-        )}
+        <p className="gear-loadout__slot-label">
+          {getGearSlotLabel(selectedSlot)}
+          {selected && (
+            <span className="gear-loadout__inline-stats">
+              · ATK <b>{selected.attack}</b> · DEF <b>{selected.defense}</b> · Lv.<b>{selected.level}</b>
+            </span>
+          )}
+        </p>
       </div>
 
-      <GearUpgradePanel variant="embedded" initialSlot={selectedSlot} onSlotChange={setSelectedSlot} />
-    </div>
+      <GearUpgradePanel variant="embedded" initialSlot={selectedSlot} />
+    </Panel>
   );
 }

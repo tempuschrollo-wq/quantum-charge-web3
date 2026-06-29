@@ -5,13 +5,26 @@ import {
   getAllPremiumHeroes,
   getHeroSkin,
   isPremiumSkin,
-  skinMatchesPlayer,
   type HeroSkin,
 } from '@/lib/characters/heroSkins';
 import { isMerchantWalletConfigured, isPaymentsLive } from '@/lib/solana/config';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { usePlayerStore } from '@/stores/playerStore';
 import { computePlayerBaseStats } from '@/utils/archetype';
+
+function buildEquipUpdate(
+  player: NonNullable<ReturnType<typeof usePlayerStore.getState>['player']>,
+  skin: HeroSkin,
+) {
+  const archetype = skin.archetype;
+  const gender = skin.gender;
+  return {
+    archetype,
+    gender,
+    heroSkinId: skin.id,
+    baseStats: computePlayerBaseStats(archetype, player.level, skin.id),
+  };
+}
 
 export function useHeroShop() {
   const [isProcessing, setIsProcessing] = useState(false);
@@ -35,18 +48,10 @@ export function useHeroShop() {
 
       const skin = getHeroSkin(skinId);
       if (!skin) return { success: false, message: 'Invalid hero.' };
-      if (!skinMatchesPlayer(skin, player.archetype, player.gender)) {
-        return {
-          success: false,
-          message: `${skin.name} is ${skin.gender} ${skin.archetype} only.`,
-        };
-      }
+
       const owned = player.ownedPremiumSkins ?? [];
-      if (owned.includes(skinId) && skinMatchesPlayer(skin, player.archetype, player.gender)) {
-        applyPlayerUpdate({
-          heroSkinId: skin.id,
-          baseStats: computePlayerBaseStats(player.archetype, player.level, skin.id),
-        });
+      if (owned.includes(skinId)) {
+        applyPlayerUpdate(buildEquipUpdate(player, skin));
         const msg = `${skin.name} equipped!`;
         setMessage(msg);
         return { success: true, message: msg };
@@ -65,13 +70,10 @@ export function useHeroShop() {
       try {
         if (isOfflineMode || !isSupabaseConfigured) {
           addOwnedPremiumSkin(skin.id);
-          applyPlayerUpdate({
-            heroSkinId: skin.id,
-            baseStats: computePlayerBaseStats(player.archetype, player.level, skin.id),
-          });
-          const note = isPremium ? ` ${skin.name} equipped (demo).` : ` Switched to ${skin.name}.`;
-          setMessage(note.trim());
-          return { success: true, message: note.trim() };
+          applyPlayerUpdate(buildEquipUpdate(player, skin));
+          const note = isPremium ? `${skin.name} unlocked (demo).` : `Switched to ${skin.name}.`;
+          setMessage(note);
+          return { success: true, message: note };
         }
 
         let payment: { txSignature: string; payerWallet: string } | undefined;
@@ -111,16 +113,14 @@ export function useHeroShop() {
           addOwnedPremiumSkin(skin.id);
           applyPlayerUpdate({
             ...refreshed,
-            heroSkinId: skin.id,
+            ...buildEquipUpdate({ ...player, ...refreshed }, skin),
             ownedPremiumSkins: [...new Set([...(refreshed.ownedPremiumSkins ?? []), skin.id])],
-            baseStats: computePlayerBaseStats(player.archetype, player.level, skin.id),
           });
         } else {
           addOwnedPremiumSkin(skin.id);
           applyPlayerUpdate({
-            heroSkinId: skin.id,
+            ...buildEquipUpdate(player, skin),
             qucBalance: result.data.qucBalance,
-            baseStats: computePlayerBaseStats(player.archetype, player.level, skin.id),
           });
         }
 

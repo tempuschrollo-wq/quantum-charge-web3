@@ -1,6 +1,8 @@
+import { PageLayout } from '@/components/ui/PageLayout';
 import { InventoryPanel } from '@/components/inventory/InventoryPanel';
 import { PotionShop } from '@/components/shop/PotionShop';
 import { FoodShop } from '@/components/shop/FoodShop';
+import { Panel } from '@/components/ui/Panel';
 import { usePlayerData } from '@/hooks/usePlayerData';
 import { usePlayerStore } from '@/stores/playerStore';
 import { formatNumber } from '@/utils/gear';
@@ -11,20 +13,18 @@ export function MerchantPage() {
   const { reload } = usePlayerData();
 
   return (
-    <div className="merchant-page">
+    <PageLayout
+      title="Merchant"
+      subtitle={`Stock potions and food before dungeon runs. Gold: ${formatNumber(player?.gold ?? 0)}`}
+    >
       <div className="merchant-page__layout">
-        <div className="merchant-page__shop raven-panel">
-          <h2 className="merchant-page__title">Merchant</h2>
-          <p className="merchant-page__subtitle">
-            Stock potions before dungeon runs. Gold:{' '}
-            <span className="text-dungeon-gold">{formatNumber(player?.gold ?? 0)}</span>
-          </p>
+        <Panel className="merchant-page__shop">
           <PotionShop onPurchased={reload} variant="embedded" />
-          <div className="merchant-page__food raven-panel">
-            <h3 className="merchant-page__food-title">Food & Buffs</h3>
+          <div className="merchant-page__food">
+            <h3 className="merchant-page__food-title">Food & buffs</h3>
             <FoodShop />
           </div>
-        </div>
+        </Panel>
 
         <div className="merchant-page__side">
           <InventoryPanel
@@ -34,16 +34,16 @@ export function MerchantPage() {
             qucBalance={player?.qucBalance ?? 0}
             gears={gears}
           />
-          <div className="raven-panel merchant-tips">
+          <Panel>
             <p className="merchant-tips__title">Tips</p>
             <ul className="merchant-tips__list">
-              <li>Potions auto-use when HP ≤ 30 or MP ≤ 25 in dungeons.</li>
-              <li>Upgrade gear on the Character page — burn $QUC to power up slots.</li>
+              <li>Potions auto-use when HP ≤ 30% or MP ≤ 25% in dungeons.</li>
+              <li>Upgrade gear on Character — burn $QUC to power up slots.</li>
               <li>Premium heroes are in the Hero Gallery.</li>
             </ul>
-          </div>
+          </Panel>
         </div>
       </div>
-    </div>
+    </PageLayout>
   );
 }

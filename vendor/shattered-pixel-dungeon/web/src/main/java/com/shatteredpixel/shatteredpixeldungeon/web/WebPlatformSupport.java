@@ -452,11 +452,15 @@ public class WebPlatformSupport extends PlatformSupport {
 	public void syncQuantumChargeSession() {
 		String archetype = readInitString("archetype");
 		if (archetype == null) {
-			return;
+			archetype = "fighter";
+		}
+		String spdClass = readInitString("spdClass");
+		if (spdClass == null) {
+			spdClass = "WARRIOR";
 		}
 		QuantumChargeSession.applyInit(
 				archetype,
-				readInitString("spdClass"),
+				spdClass,
 				readInitBool("premiumUnlocked"),
 				readInitBool("usePremium"),
 				readInitString("premiumSkinId"),

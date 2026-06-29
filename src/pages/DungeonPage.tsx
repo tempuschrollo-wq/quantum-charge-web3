@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { PageLayout } from '@/components/ui/PageLayout';
 import { DungeonLobby } from '@/components/dungeon/DungeonLobby';
 import { SpdDungeonEmbed } from '@/components/dungeon/SpdDungeonEmbed';
 import { DungeonRewardSummary } from '@/components/dungeon/DungeonCooldownBanner';
@@ -6,7 +7,8 @@ import { DungeonHistory, DungeonStatsPanel } from '@/components/dungeon/DungeonH
 import { useDungeon } from '@/hooks/useDungeon';
 import { useEnergy } from '@/hooks/useEnergy';
 import { usePlayerStore } from '@/stores/playerStore';
-import { PixelButton } from '@/components/ui/PixelButton';
+import { Button } from '@/components/ui/Button';
+import { Panel } from '@/components/ui/Panel';
 import { gateTargetDepth, isPremiumUnlockedForArchetype } from '@/lib/spd/heroBridge';
 import type { SpdRunEndPayload } from '@/lib/spd/messages';
 
@@ -19,6 +21,7 @@ export function DungeonPage() {
     onCooldown,
     cooldownSecondsRemaining,
     isLoading,
+    isActioning,
     lastResult,
     startDungeon,
     endSpdDungeon,
@@ -36,6 +39,7 @@ export function DungeonPage() {
 
   const inDungeon = Boolean(activeSession);
   const targetDepth = gateTargetDepth(selectedDungeonLevel);
+  const hasArchetype = Boolean(player?.archetype);
 
   const premiumUnlocked = useMemo(() => {
     if (!player?.archetype) return false;
@@ -49,8 +53,36 @@ export function DungeonPage() {
     }
   }, [inDungeon, activeSession]);
 
+  const finishRun = useCallback(
+    async (payload?: SpdRunEndPayload) => {
+      if (payload) {
+        await endSpdDungeon(payload);
+      } else if (activeSession) {
+        await endSpdDungeon({
+          cleared: false,
+          kills: runRewards.kills,
+          gold: runRewards.gold,
+          depth: runRewards.depth,
+        });
+      }
+      setInRun(false);
+    },
+    [activeSession, endSpdDungeon, runRewards.depth, runRewards.gold, runRewards.kills],
+  );
+
   const handleEnter = async () => {
     setStartError(null);
+
+    if (!player) {
+      setStartError('Connect your wallet and create a character first.');
+      return;
+    }
+
+    if (!player.archetype) {
+      setStartError('Finish character setup (pick a class) before entering the dungeon.');
+      return;
+    }
+
     if (!inDungeon) {
       const result = await startDungeon(selectedDungeonLevel);
       if (!result.success) {
@@ -58,22 +90,9 @@ export function DungeonPage() {
         return;
       }
     }
+
     setRunRewards({ kills: 0, gold: 0, exp: 0, depth: 0 });
     setInRun(true);
-  };
-
-  const finishRun = async (payload?: SpdRunEndPayload) => {
-    if (payload) {
-      await endSpdDungeon(payload);
-    } else if (activeSession) {
-      await endSpdDungeon({
-        cleared: false,
-        kills: runRewards.kills,
-        gold: runRewards.gold,
-        depth: runRewards.depth,
-      });
-    }
-    setInRun(false);
   };
 
   const handleRunUpdate = (payload: { kills: number; gold: number; exp: number; depth: number }) => {
@@ -85,14 +104,30 @@ export function DungeonPage() {
     void finishRun(payload);
   };
 
-  if (inRun && player?.archetype) {
+  if (inRun) {
+    if (!player?.archetype) {
+      return (
+        <PageLayout title="Dungeon Gate" subtitle="Character setup required">
+          <Panel>
+            <p className="dungeon-start-error">
+              Your character needs a class before the dungeon can load. Go to Character and complete
+              setup.
+            </p>
+            <Button variant="default" className="mt-4" onClick={() => setInRun(false)}>
+              Back to gate lobby
+            </Button>
+          </Panel>
+        </PageLayout>
+      );
+    }
+
     return (
       <div className="dungeon-raven-page dungeon-raven-page--spd">
         <div className="dungeon-run-topbar">
           <div className="dungeon-run-topbar__left">
-            <PixelButton variant="default" className="dungeon-field-back" onClick={() => finishRun()}>
-              ← Gate Lobby
-            </PixelButton>
+            <Button variant="default" className="dungeon-field-back" onClick={() => void finishRun()}>
+              ← Gate lobby
+            </Button>
             <p className="dungeon-field-header__title">
               Gate {selectedDungeonLevel} · depth {runRewards.depth}/{targetDepth}
             </p>
@@ -105,19 +140,20 @@ export function DungeonPage() {
         </div>
 
         {premiumUnlocked && (
-          <div className="spd-embed__hero-toggle raven-panel">
+          <div className="spd-embed__hero-toggle qc-panel">
             <label className="spd-embed__hero-toggle-label">
               <input
                 type="checkbox"
                 checked={usePremiumHero}
                 onChange={(e) => setUsePremiumHero(e.target.checked)}
               />
-              Gunakan Premium Hero (bonus stat QC)
+              Use premium hero (QC stat bonus)
             </label>
           </div>
         )}
 
         <SpdDungeonEmbed
+          key={`${activeSession?.sessionId ?? 'local'}-${selectedDungeonLevel}`}
           player={player}
           gears={gears}
           dungeonLevel={selectedDungeonLevel}
@@ -126,7 +162,7 @@ export function DungeonPage() {
           onRunUpdate={handleRunUpdate}
           onComplete={handleSpdEnd}
           onDeath={handleSpdEnd}
-          onAbandon={() => finishRun()}
+          onAbandon={() => void finishRun()}
         />
 
         <DungeonRewardSummary result={lastResult} />
@@ -135,7 +171,10 @@ export function DungeonPage() {
   }
 
   return (
-    <div className="dungeon-raven-page">
+    <PageLayout
+      title="Dungeon Gate"
+      subtitle="Roguelike descent — deeper runs earn more $QUC. Energy, cooldown, and daily caps limit farming."
+    >
       <DungeonLobby
         dungeons={dungeons}
         stats={stats}
@@ -143,18 +182,16 @@ export function DungeonPage() {
         onCooldown={onCooldown}
         cooldownSecondsRemaining={cooldownSecondsRemaining}
         inDungeon={inDungeon}
+        hasPlayer={Boolean(player)}
+        hasArchetype={hasArchetype}
+        isStarting={isActioning}
         selectedGate={selectedDungeonLevel}
         onSelectGate={setSelectedDungeonLevel}
-        onEnterField={handleEnter}
-        enterLabel="ENTER QUANTUM DUNGEON"
+        onEnterField={() => void handleEnter()}
+        enterLabel="Enter quantum dungeon"
       />
 
       {startError && <p className="dungeon-start-error">{startError}</p>}
-
-      <p className="spd-dungeon__intro raven-panel">
-        Roguelike descent — survive deeper for more $QUC. Amulet clear = bonus penuh. Energy + cooldown
-        + daily cap melindungi dari extractor.
-      </p>
 
       <DungeonRewardSummary result={lastResult} />
 
@@ -162,6 +199,6 @@ export function DungeonPage() {
         <DungeonStatsPanel stats={stats} isLoading={isLoading} />
         <DungeonHistory stats={stats} />
       </div>
-    </div>
+    </PageLayout>
   );
 }

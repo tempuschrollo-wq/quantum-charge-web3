@@ -17,24 +17,26 @@ function EnergyChip({ status }: { status: EnergyStatus }) {
 
   return (
     <div
-      className="flex items-center gap-2 px-2 py-1 border-2 border-dungeon-border bg-[#120e1c] min-w-[100px]"
+      className="dungeon-cooldown__energy"
       title={`Dungeon entry costs ${DUNGEON_ENERGY_COST} energy`}
     >
-      <span className="text-[10px] leading-none" aria-hidden>
+      <span className="text-lg leading-none" aria-hidden>
         ⚡
       </span>
       <div className="flex-1">
-        <p className={`text-[7px] font-bold leading-tight ${enough ? 'text-dungeon-accent' : 'text-dungeon-danger'}`}>
+        <p
+          className={`dungeon-cooldown__energy-value ${enough ? 'text-dungeon-accent' : 'text-dungeon-danger'}`}
+        >
           {status.energy}/{status.maxEnergy}
         </p>
-        <div className="h-1.5 mt-0.5 bg-dungeon-bg border border-dungeon-border">
+        <div className="dungeon-cooldown__energy-track">
           <div
             className={`h-full ${enough ? 'bg-dungeon-accent' : 'bg-dungeon-danger'}`}
             style={{ width: `${pct}%` }}
           />
         </div>
       </div>
-      <span className="text-[6px] text-dungeon-muted">-{DUNGEON_ENERGY_COST}</span>
+      <span className="dungeon-cooldown__energy-cost">−{DUNGEON_ENERGY_COST}</span>
     </div>
   );
 }
@@ -52,36 +54,29 @@ export function DungeonCooldownBanner({
 
   return (
     <PixelPanel className={onCooldown && !inDungeon ? 'border-dungeon-burn' : ''}>
-      <div className="flex flex-wrap items-stretch gap-3 justify-between">
+      <div className="dungeon-cooldown">
         {energyStatus && <EnergyChip status={energyStatus} />}
 
-        <div className="flex-1 min-w-[180px]">
+        <div className="dungeon-cooldown__main">
           {onCooldown && !inDungeon ? (
             <>
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <p className="text-[8px] text-dungeon-burn uppercase tracking-wide">
-                  ⏳ Global Cooldown
-                </p>
-                <p className="text-[9px] text-dungeon-burn font-bold tabular-nums">
+              <div className="flex items-center justify-between gap-2">
+                <p className="dungeon-cooldown__label text-dungeon-burn">⏳ Global cooldown</p>
+                <p className="dungeon-cooldown__timer text-dungeon-burn tabular-nums">
                   {formatCooldown(secondsRemaining)}
                 </p>
               </div>
-              <div className="h-2.5 bg-[#120e1c] border-2 border-dungeon-burn">
-                <div
-                  className="h-full bg-dungeon-burn transition-all duration-1000"
-                  style={{ width: `${cooldownPct}%` }}
-                />
+              <div className="dungeon-cooldown__track">
+                <div className="dungeon-cooldown__fill" style={{ width: `${cooldownPct}%` }} />
               </div>
-              <p className="text-[6px] text-dungeon-muted mt-1 text-center">
+              <p className="dungeon-cooldown__hint">
                 {DUNGEON_COOLDOWN_MINUTES} min rest after finish, abandon, or timeout
               </p>
             </>
           ) : (
-            <div className="flex items-center h-full min-h-[36px]">
-              <p className="text-[7px] text-dungeon-success w-full text-center sm:text-left">
-                {inDungeon ? '⚔ Dungeon run active — energy spent on entry' : '✓ Ready — no cooldown'}
-              </p>
-            </div>
+            <p className="dungeon-cooldown__ready">
+              {inDungeon ? '⚔ Dungeon run active — energy spent on entry' : '✓ Ready — no cooldown'}
+            </p>
           )}
         </div>
       </div>
@@ -97,7 +92,7 @@ export function DungeonRewardSummary({ result }: DungeonRewardSummaryProps) {
   if (!result?.success) return null;
 
   return (
-    <PixelPanel highlight className="text-center text-[8px]">
+    <PixelPanel highlight className="dungeon-reward-summary">
       <p
         className={
           result.cleared
@@ -108,20 +103,20 @@ export function DungeonRewardSummary({ result }: DungeonRewardSummaryProps) {
         }
       >
         {result.cleared
-          ? 'DUNGEON CLEARED!'
+          ? 'Dungeon cleared!'
           : result.status === 'timeout'
-            ? 'TIME EXPIRED'
-            : 'DUNGEON ENDED'}
+            ? 'Time expired'
+            : 'Dungeon ended'}
       </p>
-      <p className="text-dungeon-gold mt-2">+{result.goldEarned?.toLocaleString()} Gold</p>
+      <p className="text-dungeon-gold mt-2">+{result.goldEarned?.toLocaleString()} gold</p>
       <p className="text-dungeon-quc">+{result.expEarned?.toLocaleString()} EXP</p>
       {(result.energyGained ?? 0) > 0 && (
-        <p className="text-dungeon-accent mt-1">+{result.energyGained} ⚡ Energy</p>
+        <p className="text-dungeon-accent mt-1">+{result.energyGained} ⚡ energy</p>
       )}
       {(result.qucEarned ?? 0) > 0 && (
         <p className="text-dungeon-quc mt-1">+{result.qucEarned} $QUC</p>
       )}
-      <p className="text-[6px] text-dungeon-muted mt-2">
+      <p className="dungeon-reward-summary__detail">
         Mobs slain: {result.totalMobsKilled} · Potions ❤{result.healthPotionsUsed ?? 0} 💧
         {result.manaPotionsUsed ?? 0}
       </p>
