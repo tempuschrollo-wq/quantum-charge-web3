@@ -1,5 +1,6 @@
 import type { NavPage } from '@/types';
 import { getNavItemsBySection, NAV_SECTIONS } from '@/data/navigation';
+import { SidebarBrandStorm } from '@/components/layout/SidebarBrandStorm';
 
 interface SidebarProps {
   currentPage: NavPage;
@@ -10,8 +11,7 @@ export function Sidebar({ currentPage, onNavigate }: SidebarProps) {
   return (
     <aside className="game-sidebar" aria-label="Main navigation">
       <div className="game-sidebar__brand">
-        <p className="game-sidebar__logo">QUANTUM</p>
-        <p className="game-sidebar__season">CHARGE</p>
+        <SidebarBrandStorm />
       </div>
 
       <nav className="game-sidebar__nav">
@@ -29,9 +29,13 @@ export function Sidebar({ currentPage, onNavigate }: SidebarProps) {
                       onClick={() => onNavigate(item.id)}
                       aria-current={active ? 'page' : undefined}
                     >
-                      <span className="game-sidebar__icon" aria-hidden>
-                        {item.icon}
-                      </span>
+                      <img
+                        src={item.iconSrc}
+                        alt=""
+                        className="game-sidebar__icon-img"
+                        aria-hidden
+                        draggable={false}
+                      />
                       <span>{item.label}</span>
                     </button>
                   </li>

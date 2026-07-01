@@ -1192,6 +1192,12 @@
   height: 96px;
 }
 
+.mob-sprite--xl {
+  font-size: 5.5rem;
+  width: 128px;
+  height: 128px;
+}
+
 .battle-panel {
   display: flex;
   flex-direction: column;
@@ -1657,7 +1663,7 @@
   background: rgba(18, 14, 28, 0.95);
   border: 2px solid #3a3058;
   border-radius: 4px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .hero-shop-card--equipped {

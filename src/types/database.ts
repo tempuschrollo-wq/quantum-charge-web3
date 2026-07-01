@@ -23,6 +23,7 @@ type PlayerRow = {
   hair_color: string | null;
   outfit_color: string | null;
   hero_skin: string | null;
+  battle_pass_owned: boolean;
   created_at: string;
   last_login: string;
 };
@@ -44,6 +45,7 @@ type PlayerInsert = {
   hair_color?: string | null;
   outfit_color?: string | null;
   hero_skin?: string | null;
+  battle_pass_owned?: boolean;
   created_at?: string;
   last_login?: string;
 };
@@ -263,13 +265,19 @@ export interface Database {
         Returns: Json;
       };
       end_dungeon: {
-        Args: { p_session_id: string; p_player_id: string; p_completed: boolean };
+        Args: {
+          p_session_id: string;
+          p_player_id: string;
+          p_completed: boolean;
+          p_session_token: string;
+        };
         Returns: Json;
       };
       end_spd_run: {
         Args: {
           p_session_id: string;
           p_player_id: string;
+          p_session_token: string;
           p_depth: number;
           p_kills: number;
           p_gold: number;
@@ -293,6 +301,17 @@ export interface Database {
       get_player_energy_status: {
         Args: { p_player_id: string };
         Returns: Json;
+      };
+      purchase_battle_pass: {
+        Args: {
+          p_player_id: string;
+          p_quc_cost?: number;
+        };
+        Returns: Json;
+      };
+      player_max_energy: {
+        Args: { p_player_id: string };
+        Returns: number;
       };
     };
     Enums: Record<string, never>;

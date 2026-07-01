@@ -1,6 +1,7 @@
 import { PageLayout } from '@/components/ui/PageLayout';
 import { Panel } from '@/components/ui/Panel';
 import { Button } from '@/components/ui/Button';
+import { BattlePassPanel } from '@/components/wallet/BattlePassPanel';
 import { usePlayerStore } from '@/stores/playerStore';
 import { formatQuc } from '@/utils/gear';
 import { getMinWithdrawQuc, MIN_WITHDRAW_USD } from '@/utils/upgrade';
@@ -14,6 +15,7 @@ export function WalletPage() {
     <PageLayout
       title="Wallet"
       subtitle="In-game balances and on-chain deposit / withdraw (Anchor — Phase 2)."
+      className="wallet-page"
     >
       <div className="qc-page__grid qc-page__grid--2-equal">
         <Panel title="In-game balance">
@@ -55,6 +57,8 @@ export function WalletPage() {
           </div>
         </Panel>
       </div>
+
+      <BattlePassPanel />
     </PageLayout>
   );
 }

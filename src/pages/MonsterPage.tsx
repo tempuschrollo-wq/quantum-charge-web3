@@ -1,17 +1,25 @@
+import { useMemo, useState } from 'react';
 import { PageLayout } from '@/components/ui/PageLayout';
-import { Panel } from '@/components/ui/Panel';
-import { IdleHuntArena } from '@/components/hunt/IdleHuntArena';
-import { IDLE_MONSTERS, formatBrackets } from '@/data/idleMonsters';
+import { IdleHuntBattlePanel } from '@/components/hunt/IdleHuntBattlePanel';
+import { MonsterCodexPanel } from '@/components/hunt/MonsterCodexPanel';
+import { IDLE_MONSTERS } from '@/data/idleMonsters';
+import { MONSTER_ZONES, filterMonstersByZone } from '@/data/monsterZones';
 import { useIdleHunt } from '@/hooks/useIdleHunt';
 
 export function MonsterPage() {
   const { mob, hits, sessionKills, log, running, setRunning, playerLevel, player } = useIdleHunt();
+  const [zone, setZone] = useState(MONSTER_ZONES[0]);
+
+  const zoneMonsters = useMemo(
+    () => filterMonstersByZone(IDLE_MONSTERS, zone),
+    [zone],
+  );
 
   return (
     <PageLayout
       title="Monster Fields"
-      subtitle="Idle hunt — your hero auto-attacks mobs scaled to your level."
-      className="monster-page"
+      subtitle="Idle hunt — auto-attack mobs scaled to your level. Pick a zone to browse the atlas."
+      className="monster-page monster-page--raven"
       actions={
         <div className="monster-page__meta">
           <span>Lv.{playerLevel}</span>
@@ -19,32 +27,29 @@ export function MonsterPage() {
         </div>
       }
     >
-      <Panel className="monster-page__hunt">
-        <IdleHuntArena
-          player={player}
-          mob={mob}
-          hits={hits}
-          log={log}
-          running={running}
-          onToggleRunning={() => setRunning(!running)}
-        />
-      </Panel>
+      <div className="monster-fields-layout">
+        <section className="monster-fields-layout__codex raven-panel">
+          <MonsterCodexPanel
+            zone={zone}
+            onZoneChange={setZone}
+            monsters={zoneMonsters}
+            activeMobId={mob?.def.id}
+            playerLevel={playerLevel}
+          />
+        </section>
 
-      <Panel className="monster-page__codex">
-        <h3 className="monster-page__codex-title">Mob codex</h3>
-        <div className="mob-codex-grid mob-codex-grid--compact">
-          {IDLE_MONSTERS.map((m) => {
-            const active = mob?.def.id === m.id;
-            return (
-              <article key={m.id} className={`mob-codex-card ${active ? 'mob-codex-card--active' : ''}`}>
-                <span className="mob-codex-card__emoji">{m.emoji}</span>
-                <p className="mob-codex-card__name">{m.name}</p>
-                <p className="mob-codex-card__brackets">{formatBrackets(m)}</p>
-              </article>
-            );
-          })}
-        </div>
-      </Panel>
+        <section className="monster-fields-layout__battle">
+          <IdleHuntBattlePanel
+            player={player}
+            mob={mob}
+            hits={hits}
+            log={log}
+            running={running}
+            sessionKills={sessionKills}
+            onToggleRunning={() => setRunning(!running)}
+          />
+        </section>
+      </div>
     </PageLayout>
   );
 }

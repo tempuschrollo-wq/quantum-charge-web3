@@ -60,6 +60,14 @@ export function DungeonLobby({
   return (
     <div className="dungeon-lobby">
       <div className="dungeon-lobby__hero qc-panel">
+        <img
+          src="/quantum-charge-title-banner.png"
+          alt=""
+          className="dungeon-lobby__banner"
+          aria-hidden
+          draggable={false}
+        />
+        <div className="dungeon-lobby__glow" aria-hidden />
         <div className="dungeon-lobby__hero-copy">
           <p className="dungeon-lobby__eyebrow">Quantum Charge</p>
           <h2 className="dungeon-lobby__title">Dungeon Gate</h2>

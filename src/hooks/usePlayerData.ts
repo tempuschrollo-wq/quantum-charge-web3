@@ -53,6 +53,7 @@ export function usePlayerData() {
       if (!isSupabaseConfigured) {
         const existing = usePlayerStore.getState().player;
         if (existing) {
+          setPlayer(existing);
           setOfflineMode(true);
           setNeedsNewPlayer(false);
           setNeedsArchetypeSelection(existing.archetype === null);
@@ -114,6 +115,11 @@ export function usePlayerData() {
   useEffect(() => {
     loadPlayerData();
   }, [loadPlayerData]);
+
+  useEffect(() => {
+    const { player, setPlayer } = usePlayerStore.getState();
+    if (player) setPlayer(player);
+  }, []);
 
   return {
     player,

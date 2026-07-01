@@ -30,6 +30,7 @@ export function useIdleHunt() {
   const sessionBuffUsed = useRef(false);
   const mobRef = useRef<SpawnedIdleMob | null>(null);
   const hitId = useRef(0);
+  const spawnId = useRef(0);
 
   const computeHitDamage = useCallback(() => {
     if (!player?.baseStats || !player.archetype) return { damage: 12, isCrit: false };
@@ -56,7 +57,13 @@ export function useIdleHunt() {
 
   const spawn = useCallback(() => {
     const level = player?.level ?? 1;
-    const next = rollIdleMonster(level);
+    const rolled = rollIdleMonster(level);
+    if (!rolled) {
+      mobRef.current = null;
+      setMob(null);
+      return;
+    }
+    const next = { ...rolled, spawnId: ++spawnId.current };
     mobRef.current = next;
     setMob(next);
   }, [player?.level]);

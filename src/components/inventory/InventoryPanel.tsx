@@ -47,11 +47,11 @@ export function InventoryPanel({
 
       <div className="inventory-panel__grid">
         <div className="inventory-slot" title="Health potions">
-          <HealthPotionIcon size={20} />
+          <HealthPotionIcon size={compact ? 20 : 32} />
           <span className="inventory-slot__qty">{healthPotion}</span>
         </div>
         <div className="inventory-slot" title="Mana potions">
-          <ManaPotionIcon size={20} />
+          <ManaPotionIcon size={compact ? 20 : 32} />
           <span className="inventory-slot__qty">{manaPotion}</span>
         </div>
 
@@ -60,7 +60,7 @@ export function InventoryPanel({
             const item = gears[slot];
             return (
               <div key={slot} className="inventory-slot inventory-slot--gear" title={slot}>
-                <GearSlotImage slot={slot} archetype={archetype} size={28} />
+                <GearSlotImage slot={slot} archetype={archetype} size={compact ? 28 : 40} />
                 <span className="inventory-slot__lvl">Lv.{item.level}</span>
               </div>
             );

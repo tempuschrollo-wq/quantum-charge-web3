@@ -37,6 +37,8 @@ export interface Player {
   heroSkinId: string | null;
   /** Permanently unlocked premium hero skin IDs */
   ownedPremiumSkins: string[];
+  /** Premium Battle Pass — +10 energy cap & Julio fighter */
+  battlePassOwned: boolean;
   /** Active food buff for upcoming dungeon/field runs */
   activeFoodBuff: ActiveFoodBuff | null;
   createdAt: string;

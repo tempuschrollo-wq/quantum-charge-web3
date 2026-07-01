@@ -3,7 +3,9 @@ import type { ActiveArchetypeId } from '@/types/archetype';
 import type { Player, PlayerGears } from '@/types';
 import { buildGearsFromDb, createDefaultGears, createGearItem } from '@/utils/gear';
 import { computePlayerBaseStats } from '@/utils/archetype';
+import { resolvePlayerLevelExp } from '@/utils/playerLevel';
 import { resolveSkinForArchetype } from '@/lib/characters/heroSkins';
+import { BATTLE_PASS_HERO_ID, BATTLE_PASS_QUC_COST } from '@/lib/battlePass/config';
 
 interface PlayerState {
   player: Player | null;
@@ -42,6 +44,7 @@ interface PlayerState {
   applyFoodPurchase: (gold: number, foodId: string, durationRuns: number) => void;
   consumeFoodBuffRun: () => void;
   addOwnedPremiumSkin: (skinId: string) => void;
+  applyBattlePass: (qucBalanceAfter?: number) => void;
 }
 
 export const usePlayerStore = create<PlayerState>((set, get) => ({
@@ -55,7 +58,25 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   pendingWalletAddress: null,
   demoCooldownUntil: 0,
 
-  setPlayer: (player) => set({ player }),
+  setPlayer: (player) => {
+    if (!player) {
+      set({ player: null });
+      return;
+    }
+    const resolved = resolvePlayerLevelExp(player.level, player.exp);
+    const next =
+      resolved.level !== player.level || resolved.exp !== player.exp
+        ? {
+            ...player,
+            level: resolved.level,
+            exp: resolved.exp,
+            baseStats: player.archetype
+              ? computePlayerBaseStats(player.archetype, resolved.level, player.heroSkinId)
+              : player.baseStats,
+          }
+        : player;
+    set({ player: next });
+  },
   setGears: (gears) => set({ gears }),
   setGlobalBurnTotal: (total) => set({ globalBurnTotal: total }),
   setLoading: (isLoading) => set({ isLoading }),
@@ -68,7 +89,15 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   applyPlayerUpdate: (partial) => {
     const { player } = get();
     if (!player) return;
+    const prevLevel = player.level;
     const updated = { ...player, ...partial };
+
+    if (partial.exp !== undefined) {
+      const resolved = resolvePlayerLevelExp(player.level, partial.exp);
+      updated.level = resolved.level;
+      updated.exp = resolved.exp;
+    }
+
     if (partial.archetype) {
       updated.baseStats = computePlayerBaseStats(
         partial.archetype,
@@ -80,6 +109,16 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         updated.archetype,
         updated.level,
         partial.heroSkinId,
+      );
+    } else if (
+      partial.exp !== undefined &&
+      updated.level !== prevLevel &&
+      updated.archetype
+    ) {
+      updated.baseStats = computePlayerBaseStats(
+        updated.archetype,
+        updated.level,
+        updated.heroSkinId,
       );
     }
     set({ player: updated });
@@ -143,12 +182,24 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   applyDungeonClear: ({ gold, qucBalance, exp, healthPotion, manaPotion, energy, expEnergyBuffer }) => {
     const { player } = get();
     if (!player) return;
+    const resolved = resolvePlayerLevelExp(player.level, exp);
+    const leveledUp = resolved.level !== player.level;
     set({
       player: {
         ...player,
         gold,
         qucBalance,
-        exp,
+        level: resolved.level,
+        exp: resolved.exp,
+        ...(leveledUp && player.archetype
+          ? {
+              baseStats: computePlayerBaseStats(
+                player.archetype,
+                resolved.level,
+                player.heroSkinId,
+              ),
+            }
+          : {}),
         ...(healthPotion !== undefined ? { healthPotion } : {}),
         ...(manaPotion !== undefined ? { manaPotion } : {}),
         ...(energy !== undefined ? { energy } : {}),
@@ -194,6 +245,26 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     if (owned.includes(skinId)) return;
     set({ player: { ...player, ownedPremiumSkins: [...owned, skinId] } });
   },
+
+  applyBattlePass: (qucBalanceAfter) => {
+    const { player, globalBurnTotal } = get();
+    if (!player || player.battlePassOwned) return;
+
+    const owned = player.ownedPremiumSkins ?? [];
+    const nextOwned = owned.includes(BATTLE_PASS_HERO_ID)
+      ? owned
+      : [...owned, BATTLE_PASS_HERO_ID];
+
+    set({
+      player: {
+        ...player,
+        battlePassOwned: true,
+        qucBalance: qucBalanceAfter ?? player.qucBalance - BATTLE_PASS_QUC_COST,
+        ownedPremiumSkins: nextOwned,
+      },
+      globalBurnTotal: globalBurnTotal + BATTLE_PASS_QUC_COST,
+    });
+  },
 }));
 
 const DEMO_PLAYER: Player = {
@@ -215,6 +286,7 @@ const DEMO_PLAYER: Player = {
   outfitColor: 'blue',
   heroSkinId: 'base-male-fighter',
   ownedPremiumSkins: [],
+  battlePassOwned: false,
   activeFoodBuff: null,
   baseStats: computePlayerBaseStats('fighter', 1, 'base-male-fighter'),
   createdAt: new Date().toISOString(),

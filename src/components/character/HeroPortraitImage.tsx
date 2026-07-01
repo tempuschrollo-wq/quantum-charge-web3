@@ -7,6 +7,8 @@ interface HeroPortraitImageProps {
   className?: string;
   height?: number;
   variant?: 'thumb' | 'portrait';
+  /** feet = anchor sprite at bottom (character screen); contain = full body visible (shop cards) */
+  portraitFit?: 'feet' | 'contain';
 }
 
 export function HeroPortraitImage({
@@ -14,6 +16,7 @@ export function HeroPortraitImage({
   className = '',
   height,
   variant = 'portrait',
+  portraitFit = 'feet',
 }: HeroPortraitImageProps) {
   const [failed, setFailed] = useState(false);
   const arch = getArchetype(skin.archetype);
@@ -35,7 +38,7 @@ export function HeroPortraitImage({
 
   return (
     <div
-      className={`character-hero-img-wrap character-hero-img-wrap--${variant} ${className}`}
+      className={`character-hero-img-wrap character-hero-img-wrap--${variant} ${portraitFit === 'contain' ? 'character-hero-img-wrap--contain' : ''} ${className}`}
       style={height ? { height } : undefined}
     >
       <img

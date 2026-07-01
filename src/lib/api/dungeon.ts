@@ -49,6 +49,7 @@ function mapActiveSession(raw: Record<string, unknown>): ActiveDungeonSession {
 
   return {
     sessionId: raw.session_id as string,
+    sessionToken: (raw.session_token as string) ?? undefined,
     dungeonLevel: raw.dungeon_level as number,
     startedAt: raw.started_at as string,
     totalMobsKilled: raw.total_mobs_killed as number,
@@ -129,6 +130,7 @@ function mapStats(raw: Record<string, unknown> | null): DungeonStats | null {
 export interface SpdRunEndInput {
   sessionId: string;
   playerId: string;
+  sessionToken: string;
   depth: number;
   kills: number;
   gold: number;
@@ -145,6 +147,7 @@ function parseRpcError(error: { message: string }): string {
   if (m.includes('Already in')) return 'You are already in a dungeon.';
   if (m.includes('Session already ended')) return 'Run already finalized.';
   if (m.includes('Session not found')) return 'Dungeon session expired.';
+  if (m.includes('Invalid dungeon session token')) return 'Session expired. Re-enter the dungeon.';
   return m;
 }
 
@@ -206,6 +209,7 @@ export async function startDungeonInDb(
     success: true,
     message: `Gate ${dungeonLevel} started! Survive deeper for more $QUC.`,
     sessionId: res.session_id as string,
+    sessionToken: (res.session_token as string) ?? undefined,
     dungeonLevel: res.dungeon_level as number,
     mobsRequired: res.mobs_required as number,
     mobSpawnSeconds: res.mob_spawn_seconds as number,
@@ -222,6 +226,7 @@ export async function endSpdRunInDb(input: SpdRunEndInput): Promise<EndDungeonRe
   const { data, error } = await supabase.rpc('end_spd_run', {
     p_session_id: input.sessionId,
     p_player_id: input.playerId,
+    p_session_token: input.sessionToken,
     p_depth: input.depth,
     p_kills: input.kills,
     p_gold: input.gold,
@@ -250,6 +255,7 @@ export async function endDungeonInDb(
   sessionId: string,
   playerId: string,
   completed: boolean,
+  sessionToken: string,
 ): Promise<EndDungeonResult> {
   if (!isSupabaseConfigured) {
     return { success: false, message: 'Supabase not configured.' };
@@ -259,6 +265,7 @@ export async function endDungeonInDb(
     p_session_id: sessionId,
     p_player_id: playerId,
     p_completed: completed,
+    p_session_token: sessionToken,
   });
 
   if (error) {

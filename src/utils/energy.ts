@@ -1,4 +1,4 @@
-import { EXP_PER_ENERGY, MAX_ENERGY } from '@/types/energy';
+import { EXP_PER_ENERGY, BASE_MAX_ENERGY } from '@/types/energy';
 import type { EnergyStatus } from '@/types/energy';
 import { DUNGEON_ENERGY_COST } from '@/types/energy';
 
@@ -7,12 +7,13 @@ export function grantEnergyFromExp(
   currentEnergy: number,
   expBuffer: number,
   expGained: number,
+  maxEnergy = BASE_MAX_ENERGY,
 ): { energy: number; expEnergyBuffer: number; energyGained: number } {
   if (expGained <= 0) {
     return { energy: currentEnergy, expEnergyBuffer: expBuffer, energyGained: 0 };
   }
 
-  if (currentEnergy >= MAX_ENERGY) {
+  if (currentEnergy >= maxEnergy) {
     return {
       energy: currentEnergy,
       expEnergyBuffer: expBuffer + expGained,
@@ -24,7 +25,7 @@ export function grantEnergyFromExp(
   const points = Math.floor(buffer / EXP_PER_ENERGY);
   buffer = buffer % EXP_PER_ENERGY;
 
-  const newEnergy = Math.min(MAX_ENERGY, currentEnergy + points);
+  const newEnergy = Math.min(maxEnergy, currentEnergy + points);
   const energyGained = newEnergy - currentEnergy;
 
   return { energy: newEnergy, expEnergyBuffer: buffer, energyGained };
@@ -42,6 +43,7 @@ export function buildDemoEnergyStatus(
   energy: number,
   expEnergyBuffer: number,
   cooldownUntil: number,
+  maxEnergy = BASE_MAX_ENERGY,
 ): EnergyStatus {
   const now = Date.now();
   const onCooldown = cooldownUntil > now;
@@ -50,7 +52,7 @@ export function buildDemoEnergyStatus(
 
   return {
     energy,
-    maxEnergy: MAX_ENERGY,
+    maxEnergy,
     dungeonEnergyCost: DUNGEON_ENERGY_COST,
     expPerEnergy: EXP_PER_ENERGY,
     expEnergyBuffer,

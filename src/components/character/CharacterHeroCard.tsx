@@ -22,7 +22,12 @@ export function CharacterHeroCard() {
   return (
     <Panel className="character-hero">
       <div className="character-hero__preview">
-        <CharacterPreview customization={playerToCustomization(player)} variant="stage" />
+        <CharacterPreview
+          customization={playerToCustomization(player)}
+          variant="stage"
+          portraitHeight={300}
+          portraitFit="contain"
+        />
       </div>
       <div className="character-hero__info">
         <p className="character-hero__class">

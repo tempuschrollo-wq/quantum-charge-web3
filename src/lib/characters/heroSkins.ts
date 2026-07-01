@@ -5,6 +5,9 @@ import { PREMIUM_HERO_USDC } from '@/lib/solana/config';
 
 export type HeroSkinTier = 'base' | 'premium';
 
+/** Where this skin is unlocked — gallery USDC shop vs battle pass */
+export type HeroSkinSource = 'gallery' | 'battle_pass';
+
 export interface HeroSkin {
   id: string;
   name: string;
@@ -13,10 +16,12 @@ export interface HeroSkin {
   /** Public URL e.g. /male-fighter.png */
   imagePath: string;
   tier: HeroSkinTier;
-  /** USDC price — paid on-chain to merchant wallet */
+  /** USDC price — paid on-chain to merchant wallet (gallery only) */
   usdcCost: number;
   statBonus: ArchetypeStats;
   tagline: string;
+  /** Omit or 'gallery' for hero shop listing */
+  source?: HeroSkinSource;
 }
 
 /** $5 USDC sent directly to merchant wallet */
@@ -159,6 +164,18 @@ export const HERO_SKINS: HeroSkin[] = [
     statBonus: { attack: 1, defense: 2, intelligence: 4, agility: 2 },
     tagline: 'Star Sorceress — arcane burst and control.',
   },
+  {
+    id: 'julio',
+    name: 'Julio',
+    archetype: 'fighter',
+    gender: 'male',
+    imagePath: '/male-fighter-Julio.png',
+    tier: 'premium',
+    usdcCost: 0,
+    statBonus: { attack: 5, defense: 3, intelligence: 0, agility: 2 },
+    tagline: 'Battle Pass Vanguard — elite frontline striker.',
+    source: 'battle_pass',
+  },
 ];
 
 const skinById = new Map(HERO_SKINS.map((s) => [s.id, s]));
@@ -175,9 +192,13 @@ export function getSkinsForCombo(
   return HERO_SKINS.filter((s) => s.archetype === archetype && s.gender === gender);
 }
 
-/** All premium heroes for the gallery (catalog) */
+/** All premium heroes for the gallery (catalog) — excludes battle pass exclusives */
 export function getAllPremiumHeroes(): HeroSkin[] {
-  return HERO_SKINS.filter((s) => s.tier === 'premium');
+  return HERO_SKINS.filter((s) => s.tier === 'premium' && s.source !== 'battle_pass');
+}
+
+export function getBattlePassHero(): HeroSkin | undefined {
+  return HERO_SKINS.find((s) => s.source === 'battle_pass');
 }
 
 export function hasPremiumUnlock(ownedSkinIds: string[] | null | undefined): boolean {

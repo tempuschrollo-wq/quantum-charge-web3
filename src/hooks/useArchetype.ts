@@ -64,6 +64,7 @@ export function useArchetype() {
               outfitColor: null,
               heroSkinId: getDefaultSkinId(archetype, 'male'),
               ownedPremiumSkins: [] as string[],
+              battlePassOwned: false,
               activeFoodBuff: null,
               baseStats: computePlayerBaseStats(archetype, 1, getDefaultSkinId(archetype, 'male')),
               createdAt: new Date().toISOString(),

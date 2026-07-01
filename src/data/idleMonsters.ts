@@ -59,6 +59,8 @@ export interface SpawnedIdleMob {
   hp: number;
   maxHp: number;
   bracketTier: number;
+  /** Bumps on each spawn so UI can reset HP bar from full */
+  spawnId: number;
 }
 
 export function getEligibleIdleMonsters(playerLevel: number): IdleMonsterDef[] {
@@ -80,9 +82,12 @@ export function rollIdleMonster(playerLevel: number): SpawnedIdleMob | null {
   if (pool.length === 0) return null;
   const def = pool[Math.floor(Math.random() * pool.length)];
   const tier = getBracketTier(def, playerLevel);
-  const scale = 1 + tier * 0.85 + playerLevel * 0.04;
-  const maxHp = Math.floor(def.baseHp * scale);
-  return { def, hp: maxHp, maxHp, bracketTier: tier };
+  const tierScale = 1 + tier * 1.1;
+  const levelScale = 1 + playerLevel * 0.35;
+  const scaledHp = Math.floor(def.baseHp * 4.2 * tierScale * levelScale);
+  const minHp = 120 + playerLevel * 28 + tier * 35;
+  const maxHp = Math.max(minHp, scaledHp);
+  return { def, hp: maxHp, maxHp, bracketTier: tier, spawnId: 0 };
 }
 
 export function formatBrackets(def: IdleMonsterDef): string {

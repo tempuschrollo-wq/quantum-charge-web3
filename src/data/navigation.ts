@@ -1,19 +1,20 @@
 import type { NavPage } from '@/types';
+import { NAV_ICON } from '@/lib/assets/navAssets';
 
 export interface NavItem {
   id: NavPage;
   label: string;
-  icon: string;
+  iconSrc: string;
   section: 'you' | 'gameplay';
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'home', label: 'Character', icon: '🧙', section: 'you' },
-  { id: 'heroes', label: 'Hero Gallery', icon: '✨', section: 'you' },
-  { id: 'wallet', label: 'Wallet', icon: '💎', section: 'you' },
-  { id: 'dungeon', label: 'Dungeons', icon: '⚔', section: 'gameplay' },
-  { id: 'monster', label: 'Monster Fields', icon: '👾', section: 'gameplay' },
-  { id: 'merchant', label: 'Merchant', icon: '🏪', section: 'gameplay' },
+  { id: 'home', label: 'Character', iconSrc: NAV_ICON.home, section: 'you' },
+  { id: 'heroes', label: 'Hero Gallery', iconSrc: NAV_ICON.heroes, section: 'you' },
+  { id: 'wallet', label: 'Wallet', iconSrc: NAV_ICON.wallet, section: 'you' },
+  { id: 'dungeon', label: 'Dungeons', iconSrc: NAV_ICON.dungeon, section: 'gameplay' },
+  { id: 'monster', label: 'Monster Fields', iconSrc: NAV_ICON.monster, section: 'gameplay' },
+  { id: 'merchant', label: 'Merchant', iconSrc: NAV_ICON.merchant, section: 'gameplay' },
 ];
 
 export const PAGE_TITLES: Record<NavPage, string> = {

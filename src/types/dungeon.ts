@@ -29,6 +29,8 @@ export interface DungeonPotionUse {
 
 export interface ActiveDungeonSession {
   sessionId: string;
+  /** HMAC token — required to end session via RPC */
+  sessionToken?: string;
   dungeonLevel: number;
   startedAt: string;
   totalMobsKilled: number;
@@ -81,6 +83,7 @@ export interface StartDungeonResult {
   success: boolean;
   message: string;
   sessionId?: string;
+  sessionToken?: string;
   dungeonLevel?: number;
   mobsRequired?: number;
   mobSpawnSeconds?: number;

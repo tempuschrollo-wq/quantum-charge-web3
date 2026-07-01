@@ -34,6 +34,7 @@ import { previewSpdGoldExp, previewSpdQucReward } from '@/lib/spd/rewards';
 import type { SpdRunEndPayload } from '@/lib/spd/messages';
 import { gateTargetDepth } from '@/lib/spd/heroBridge';
 import { buildDemoEnergyStatus, grantEnergyFromExp } from '@/utils/energy';
+import { getPlayerMaxEnergy } from '@/utils/playerEnergy';
 import { getMinGearLevelForDungeon } from '@/utils/gear';
 
 const POLL_INTERVAL_MS = 3000;
@@ -85,6 +86,13 @@ export function useDungeon() {
   const [clockTick, setClockTick] = useState(0);
 
   const demoSessionRef = useRef<DemoSession | null>(null);
+  const sessionTokenRef = useRef<string | null>(null);
+
+  const resolveSessionToken = useCallback(
+    (session?: ActiveDungeonSession | null): string | null =>
+      sessionTokenRef.current ?? session?.sessionToken ?? null,
+    [],
+  );
 
   const playerMinGear = Math.min(
     gears.weapon.level,
@@ -103,7 +111,12 @@ export function useDungeon() {
 
   const demoEnergy = useCallback(() => {
     if (!player) return null;
-    return buildDemoEnergyStatus(player.energy, player.expEnergyBuffer, demoCooldownUntil);
+    return buildDemoEnergyStatus(
+      player.energy,
+      player.expEnergyBuffer,
+      demoCooldownUntil,
+      getPlayerMaxEnergy(player),
+    );
   }, [player, demoCooldownUntil]);
 
   const syncDemoTicks = useCallback(() => {
@@ -171,6 +184,7 @@ export function useDungeon() {
           player.energy,
           player.expEnergyBuffer,
           session.expEarned,
+          getPlayerMaxEnergy(player),
         );
         applyDungeonClear({
           gold: newGold,
@@ -261,6 +275,11 @@ export function useDungeon() {
 
     const data = await fetchDungeonStatus(player.id);
     if (data) {
+      if (data.activeSession?.sessionToken) {
+        sessionTokenRef.current = data.activeSession.sessionToken;
+      } else if (!data.activeSession) {
+        sessionTokenRef.current = null;
+      }
       if (data.timeoutResult) applyEndResult(data.timeoutResult);
       if (data.energy) {
         applyPlayerUpdate({
@@ -379,6 +398,7 @@ export function useDungeon() {
 
         const result = await startDungeonInDb(player.id, dungeonLevel);
         if (result.success) {
+          if (result.sessionToken) sessionTokenRef.current = result.sessionToken;
           if (result.newEnergy !== undefined) {
             applyPlayerUpdate({ energy: result.newEnergy });
           }
@@ -417,7 +437,12 @@ export function useDungeon() {
           const cleared =
             payload.cleared || payload.depth >= gateTargetDepth(session.dungeonLevel);
           const newExp = player.exp + exp;
-          const energyGrant = grantEnergyFromExp(player.energy, player.expEnergyBuffer, exp);
+          const energyGrant = grantEnergyFromExp(
+            player.energy,
+            player.expEnergyBuffer,
+            exp,
+            getPlayerMaxEnergy(player),
+          );
 
           const result: EndDungeonResult = {
             success: true,
@@ -446,15 +471,22 @@ export function useDungeon() {
           return result;
         }
 
+        const sessionToken = resolveSessionToken(session);
+        if (!sessionToken) {
+          return { success: false, message: 'Session token missing. Refresh and try again.' };
+        }
+
         const result = await endSpdRunInDb({
           sessionId: session.sessionId,
           playerId: player.id,
+          sessionToken,
           depth: payload.depth,
           kills: payload.kills,
           gold: payload.gold,
           cleared: payload.cleared,
         });
         if (result.success) {
+          sessionTokenRef.current = null;
           applyEndResult(result);
         } else {
           setLastResult(result);
@@ -469,6 +501,7 @@ export function useDungeon() {
       player,
       status?.activeSession,
       isOfflineMode,
+      resolveSessionToken,
       applyEndResult,
       refreshStatus,
       setDemoCooldownUntil,
@@ -497,6 +530,7 @@ export function useDungeon() {
             player.energy,
             player.expEnergyBuffer,
             demo.expEarned,
+            getPlayerMaxEnergy(player),
           );
 
           const result: EndDungeonResult = {
@@ -528,8 +562,21 @@ export function useDungeon() {
           return result;
         }
 
-        const result = await endDungeonInDb(session.sessionId, player.id, completed);
-        if (result.success) applyEndResult(result);
+        const sessionToken = resolveSessionToken(session);
+        if (!sessionToken) {
+          return { success: false, message: 'Session token missing. Refresh and try again.' };
+        }
+
+        const result = await endDungeonInDb(
+          session.sessionId,
+          player.id,
+          completed,
+          sessionToken,
+        );
+        if (result.success) {
+          sessionTokenRef.current = null;
+          applyEndResult(result);
+        }
         await refreshStatus();
         return result;
       } finally {
@@ -541,6 +588,7 @@ export function useDungeon() {
       status?.activeSession,
       isOfflineMode,
       syncDemoTicks,
+      resolveSessionToken,
       applyEndResult,
       refreshStatus,
       setDemoCooldownUntil,

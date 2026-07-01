@@ -17,7 +17,6 @@ export function HeroShopPage() {
     message,
     purchaseAndEquip,
     paymentsLive,
-    isOfflineMode,
   } = useHeroShop();
   const { usdcBalance, canAffordPremium, walletConnected } = useUsdcBalance();
 
@@ -33,11 +32,8 @@ export function HeroShopPage() {
 
   return (
     <PageLayout
-      title="Premium hero gallery"
-      subtitle={`Unlock any hero — equipping switches your class & look. Owning any premium hero unlocks free archetype swapping.${
-        !paymentsLive && !isOfflineMode ? ' Pre-live: unlock free until merchant wallet is set.' : ''
-      }`}
-      className="hero-shop-page"
+      subtitle="Unlock any hero — equipping switches class & look. Premium owners get free archetype swaps."
+      className="hero-shop-page hero-shop-page--fit"
       actions={
         paymentsLive ? (
           <p className="hero-shop-page__balance">
@@ -59,7 +55,7 @@ export function HeroShopPage() {
               key={skin.id}
               className={`hero-shop-card qc-panel hero-shop-card--premium ${equipped ? 'hero-shop-card--equipped' : ''} ${owned ? 'hero-shop-card--owned' : ''}`}
             >
-              <HeroPortraitImage skin={skin} variant="portrait" />
+              <HeroPortraitImage skin={skin} variant="portrait" portraitFit="contain" />
               <div className="hero-shop-card__body">
                 <p className="hero-shop-card__class">
                   {arch?.icon} {skin.archetype} · {skin.gender}

@@ -4,6 +4,7 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 import { usePlayerStore } from '@/stores/playerStore';
 import type { EnergyStatus } from '@/types/energy';
 import { buildDemoEnergyStatus } from '@/utils/energy';
+import { getPlayerMaxEnergy } from '@/utils/playerEnergy';
 
 const POLL_INTERVAL_MS = 3000;
 
@@ -32,6 +33,7 @@ export function useEnergy(externalStatus?: EnergyStatus | null) {
           player.energy,
           player.expEnergyBuffer,
           demoCooldownUntil,
+          getPlayerMaxEnergy(player),
         ),
       );
       return;
@@ -44,7 +46,7 @@ export function useEnergy(externalStatus?: EnergyStatus | null) {
   useEffect(() => {
     setIsLoading(true);
     refresh().finally(() => setIsLoading(false));
-  }, [player?.id, player?.energy, player?.expEnergyBuffer, demoCooldownUntil, externalStatus]);
+  }, [player?.id, player?.energy, player?.expEnergyBuffer, player?.battlePassOwned, demoCooldownUntil, externalStatus]);
 
   useEffect(() => {
     if (!status?.onCooldown) return;

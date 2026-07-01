@@ -12,9 +12,11 @@ interface CharacterPreviewProps {
   animated?: boolean;
   actionTrigger?: number;
   flashOnAction?: boolean;
+  portraitHeight?: number;
+  portraitFit?: 'feet' | 'contain';
 }
 
-const PORTRAIT_H = 200;
+const DEFAULT_PORTRAIT_H = 200;
 
 export function CharacterPreview({
   customization,
@@ -23,6 +25,8 @@ export function CharacterPreview({
   showAura = true,
   variant = 'stage',
   animated = true,
+  portraitHeight = DEFAULT_PORTRAIT_H,
+  portraitFit = 'feet',
 }: CharacterPreviewProps) {
   const skin = useMemo(
     () => getHeroSkin(customization.skinId),
@@ -53,7 +57,12 @@ export function CharacterPreview({
             aria-hidden
           />
         )}
-        <HeroPortraitImage skin={skin} variant="portrait" height={PORTRAIT_H} />
+        <HeroPortraitImage
+          skin={skin}
+          variant="portrait"
+          height={portraitHeight}
+          portraitFit={portraitFit}
+        />
         {variant === 'stage' && <div className="character-preview-pedestal" aria-hidden />}
       </div>
       {label && (

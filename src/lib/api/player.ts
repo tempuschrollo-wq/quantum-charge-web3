@@ -3,6 +3,7 @@ import type { ActiveArchetypeId } from '@/types/archetype';
 import type { Player } from '@/types';
 import type { CharacterGender, HairColor, OutfitColor } from '@/types/character';
 import { computePlayerBaseStats } from '@/utils/archetype';
+import { BATTLE_PASS_HERO_ID } from '@/lib/battlePass/config';
 
 type PlayerRow = {
   id: string;
@@ -17,6 +18,7 @@ type PlayerRow = {
   mana_potion?: number;
   energy?: number;
   exp_energy_buffer?: number;
+  battle_pass_owned?: boolean;
   gender?: string | null;
   hair_color?: string | null;
   outfit_color?: string | null;
@@ -45,6 +47,11 @@ export function mapPlayerRow(
   ownedPremiumSkins: string[] = [],
 ): Player {
   const archetype = row.archetype as ActiveArchetypeId | null;
+  const battlePassOwned = row.battle_pass_owned ?? false;
+  const mergedSkins = battlePassOwned
+    ? [...new Set([...ownedPremiumSkins, BATTLE_PASS_HERO_ID])]
+    : ownedPremiumSkins;
+
   return {
     id: row.id,
     walletAddress: row.wallet_address,
@@ -63,7 +70,8 @@ export function mapPlayerRow(
     hairColor: (row.hair_color as HairColor) ?? null,
     outfitColor: (row.outfit_color as OutfitColor) ?? null,
     heroSkinId: row.hero_skin ?? null,
-    ownedPremiumSkins,
+    ownedPremiumSkins: mergedSkins,
+    battlePassOwned,
     activeFoodBuff: null,
     baseStats: archetype
       ? computePlayerBaseStats(archetype, row.level, row.hero_skin)
