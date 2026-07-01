@@ -15,6 +15,7 @@ public final class QuantumChargeSession {
 	public String premiumSkinId;
 	public int gateLevel = 1;
 	public int targetDepth = 5;
+	public boolean gateRunEnded;
 	public int hpBonus;
 	public int strBonus;
 	public int defBonus;
@@ -48,6 +49,7 @@ public final class QuantumChargeSession {
 		s.premiumSkinId = premiumSkinId;
 		s.gateLevel = Math.max(1, gateLevel);
 		s.targetDepth = Math.max(4, targetDepth);
+		s.gateRunEnded = false;
 		s.hpBonus = Math.max(0, Math.min(8, hpBonus));
 		s.strBonus = Math.max(0, Math.min(5, strBonus));
 		s.defBonus = Math.max(0, Math.min(4, defBonus));

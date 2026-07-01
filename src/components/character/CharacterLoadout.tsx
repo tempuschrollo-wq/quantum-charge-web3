@@ -28,6 +28,7 @@ export function CharacterLoadout() {
           <div className="character-loadout__slot character-loadout__slot--helmet">
             <GearSlotCard
               gear={gears.helmet}
+              archetype={player.archetype}
               selected={selectedSlot === 'helmet'}
               onClick={() => setSelectedSlot('helmet')}
             />
@@ -35,6 +36,7 @@ export function CharacterLoadout() {
           <div className="character-loadout__slot character-loadout__slot--weapon">
             <GearSlotCard
               gear={gears.weapon}
+              archetype={player.archetype}
               selected={selectedSlot === 'weapon'}
               onClick={() => setSelectedSlot('weapon')}
             />
@@ -48,6 +50,7 @@ export function CharacterLoadout() {
           <div className="character-loadout__slot character-loadout__slot--armor">
             <GearSlotCard
               gear={gears.armor}
+              archetype={player.archetype}
               selected={selectedSlot === 'armor'}
               onClick={() => setSelectedSlot('armor')}
             />
@@ -55,6 +58,7 @@ export function CharacterLoadout() {
           <div className="character-loadout__slot character-loadout__slot--boots">
             <GearSlotCard
               gear={gears.boots}
+              archetype={player.archetype}
               selected={selectedSlot === 'boots'}
               onClick={() => setSelectedSlot('boots')}
             />

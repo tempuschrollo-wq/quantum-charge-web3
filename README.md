@@ -36,6 +36,7 @@ Lihat `LICENSE-SPD.md` dan `docs/SPD_ADAPTATION.md`.
    - `supabase/migrations/002_archetype_integration.sql`
    - `supabase/migrations/003_dungeon_system.sql`
    - `supabase/migrations/005_dungeon_potions.sql`
+   - … hingga `013_spd_session_status.sql` (SPD rewards + session polling)
 4. Copy URL & anon key ke `.env`
 
 Tanpa Supabase, game berjalan di **Demo Mode** — archetype selection + upgrade lokal.

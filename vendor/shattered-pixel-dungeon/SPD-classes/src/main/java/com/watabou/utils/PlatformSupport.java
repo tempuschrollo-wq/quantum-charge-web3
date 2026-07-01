@@ -212,6 +212,10 @@ public abstract class PlatformSupport {
 		// Quantum Charge web embed only.
 	}
 
+	public void notifyQuantumChargeStats(int kills, int depth, int gold){
+		// Quantum Charge web embed only.
+	}
+
 	public void syncQuantumChargeSession(){
 		// Quantum Charge web embed only.
 	}

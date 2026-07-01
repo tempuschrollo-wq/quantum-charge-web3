@@ -14,7 +14,7 @@ export const SPD_PREMIUM_HERO_IDS: Record<ActiveArchetypeId, string> = {
 export const SPD_PREMIUM_ALTERNATES: Record<ActiveArchetypeId, string[]> = {
   fighter: ['gremory'],
   archer: ['maria'],
-  mage: [],
+  mage: ['roxxy'],
 };
 
 export const ARCHETYPE_TO_SPD_CLASS: Record<ActiveArchetypeId, SpdHeroClass> = {

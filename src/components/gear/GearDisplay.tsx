@@ -6,6 +6,7 @@ import { usePlayerStore } from '@/stores/playerStore';
 import { getGearSlotLabel } from '@/utils/gear';
 
 export function GearDisplay() {
+  const player = usePlayerStore((s) => s.player);
   const gears = usePlayerStore((s) => s.gears);
   const [selectedSlot, setSelectedSlot] = useState<GearSlot>('weapon');
   const selected = gears[selectedSlot];
@@ -22,6 +23,7 @@ export function GearDisplay() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2">
           <GearSlotCard
             gear={gears.helmet}
+            archetype={player?.archetype}
             selected={selectedSlot === 'helmet'}
             onClick={() => setSelectedSlot('helmet')}
           />
@@ -29,6 +31,7 @@ export function GearDisplay() {
         <div className="absolute top-16 left-0">
           <GearSlotCard
             gear={gears.weapon}
+            archetype={player?.archetype}
             selected={selectedSlot === 'weapon'}
             onClick={() => setSelectedSlot('weapon')}
           />
@@ -36,6 +39,7 @@ export function GearDisplay() {
         <div className="absolute top-16 right-0">
           <GearSlotCard
             gear={gears.armor}
+            archetype={player?.archetype}
             selected={selectedSlot === 'armor'}
             onClick={() => setSelectedSlot('armor')}
           />
@@ -43,6 +47,7 @@ export function GearDisplay() {
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2">
           <GearSlotCard
             gear={gears.boots}
+            archetype={player?.archetype}
             selected={selectedSlot === 'boots'}
             onClick={() => setSelectedSlot('boots')}
           />

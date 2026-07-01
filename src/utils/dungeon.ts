@@ -1,3 +1,4 @@
+import { gateTargetDepth } from '@/lib/spd/heroBridge';
 import {
   DUNGEON_MAX_DURATION_SECONDS,
   DUNGEON_MOB_SPAWN_SECONDS,
@@ -6,12 +7,19 @@ import {
 import type { AvailableDungeon } from '@/types/dungeon';
 import { getMinGearLevelForDungeon } from '@/utils/gear';
 
-export { DUNGEON_MAX_DURATION_SECONDS, DUNGEON_MOB_SPAWN_SECONDS, DUNGEON_MOBS_REQUIRED };
+export {
+  DUNGEON_MAX_DURATION_SECONDS,
+  DUNGEON_MOB_SPAWN_SECONDS,
+  DUNGEON_MOBS_REQUIRED,
+};
 
 const DIFFICULTIES = [
   'Easy', 'Easy+', 'Medium', 'Medium+', 'Hard',
   'Hard+', 'Very Hard', 'Very Hard+', 'Extreme', 'Nightmare',
 ] as const;
+
+/** SPD roguelike runs — much longer than legacy idle 5-minute cap */
+export const SPD_MAX_DURATION_SECONDS = 5400;
 
 function dungeonEntry(
   dungeonLevel: number,
@@ -31,13 +39,14 @@ function dungeonEntry(
     expPerMinMax: expPerMin[1],
     qucClearMin: qucClear[0],
     qucClearMax: qucClear[1],
-    mobsRequired: DUNGEON_MOBS_REQUIRED,
+    targetDepth: gateTargetDepth(dungeonLevel),
+    mobsRequired: 0,
     mobSpawnSeconds: DUNGEON_MOB_SPAWN_SECONDS,
-    maxDurationSeconds: DUNGEON_MAX_DURATION_SECONDS,
+    maxDurationSeconds: SPD_MAX_DURATION_SECONDS,
   };
 }
 
-/** 10 dungeons — semi-idle runs: 20 mobs, 5 min cap, 30 min cooldown */
+/** 10 dungeon gates — SPD embed runs with depth-based $QUC */
 export const DUNGEON_CONFIG: Omit<AvailableDungeon, 'playerMinGear' | 'isUnlocked'>[] = [
   dungeonEntry(1, 'Crystal Cavern', [40, 60], [15, 25], [50, 100]),
   dungeonEntry(2, 'Shadow Depths', [80, 120], [40, 60], [120, 200]),

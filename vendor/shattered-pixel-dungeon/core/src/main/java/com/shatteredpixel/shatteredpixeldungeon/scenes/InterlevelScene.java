@@ -42,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.quantumcharge.QuantumCharge;
 import com.shatteredpixel.shatteredpixeldungeon.ui.GameLog;
 import com.shatteredpixel.shatteredpixeldungeon.ui.IconButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
@@ -678,6 +679,7 @@ public class InterlevelScene extends PixelScene {
 			Dungeon.switchLevel( level, destCell );
 		}
 
+		QuantumCharge.onFloorEntered();
 	}
 
 	//TODO atm falling always just increments depth by 1, do we eventually want to roll it into the transition system?
@@ -700,6 +702,7 @@ public class InterlevelScene extends PixelScene {
 		webParityLog("fall destinationCell=" + destCell + " depth=" + Dungeon.depth
 				+ " branch=" + Dungeon.branch);
 		Dungeon.switchLevel( level, destCell );
+		QuantumCharge.onFloorEntered();
 	}
 
 	private void ascend() throws IOException {

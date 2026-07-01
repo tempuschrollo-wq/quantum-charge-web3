@@ -449,6 +449,11 @@ public class WebPlatformSupport extends PlatformSupport {
 	}
 
 	@Override
+	public void notifyQuantumChargeStats(int kills, int depth, int gold) {
+		notifyQuantumChargeStatsNative(kills, depth, gold);
+	}
+
+	@Override
 	public void syncQuantumChargeSession() {
 		String archetype = readInitString("archetype");
 		if (archetype == null) {
@@ -484,6 +489,14 @@ public class WebPlatformSupport extends PlatformSupport {
 					+ " window.__shpdQuantumCharge.notifyRunEnd(cleared === true, kills, depth, gold);"
 					+ "}")
 	private static native void notifyQuantumChargeRunEndNative(boolean cleared, int kills, int depth, int gold);
+
+	@JSBody(params = { "kills", "depth", "gold" },
+			script = "if (typeof window !== 'undefined'"
+					+ " && !!window.__shpdQuantumCharge"
+					+ " && typeof window.__shpdQuantumCharge.notifyStats === 'function') {"
+					+ " window.__shpdQuantumCharge.notifyStats(kills, depth, gold);"
+					+ "}")
+	private static native void notifyQuantumChargeStatsNative(int kills, int depth, int gold);
 
 	@JSBody(params = { "key" }, script = "var s = window.__shpdQuantumCharge && window.__shpdQuantumCharge.session;"
 			+ "return s && s[key] != null ? String(s[key]) : null;")

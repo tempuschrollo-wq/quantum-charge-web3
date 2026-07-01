@@ -89,7 +89,18 @@ interface DungeonRewardSummaryProps {
 }
 
 export function DungeonRewardSummary({ result }: DungeonRewardSummaryProps) {
-  if (!result?.success) return null;
+  if (!result) return null;
+
+  if (!result.success) {
+    return (
+      <PixelPanel className="dungeon-reward-summary dungeon-reward-summary--error">
+        <p className="text-dungeon-danger">{result.message}</p>
+      </PixelPanel>
+    );
+  }
+
+  const depth = result.spdDepth ?? 0;
+  const kills = result.spdKills ?? result.totalMobsKilled ?? 0;
 
   return (
     <PixelPanel highlight className="dungeon-reward-summary">
@@ -102,11 +113,12 @@ export function DungeonRewardSummary({ result }: DungeonRewardSummaryProps) {
               : 'text-dungeon-muted'
         }
       >
-        {result.cleared
-          ? 'Dungeon cleared!'
-          : result.status === 'timeout'
-            ? 'Time expired'
-            : 'Dungeon ended'}
+        {result.message ||
+          (result.cleared
+            ? 'Gate cleared!'
+            : result.status === 'timeout'
+              ? 'Time expired'
+              : 'Run ended')}
       </p>
       <p className="text-dungeon-gold mt-2">+{result.goldEarned?.toLocaleString()} gold</p>
       <p className="text-dungeon-quc">+{result.expEarned?.toLocaleString()} EXP</p>
@@ -117,8 +129,10 @@ export function DungeonRewardSummary({ result }: DungeonRewardSummaryProps) {
         <p className="text-dungeon-quc mt-1">+{result.qucEarned} $QUC</p>
       )}
       <p className="dungeon-reward-summary__detail">
-        Mobs slain: {result.totalMobsKilled} · Potions ❤{result.healthPotionsUsed ?? 0} 💧
-        {result.manaPotionsUsed ?? 0}
+        Depth {depth} · Kills {kills}
+        {(result.healthPotionsUsed ?? 0) > 0 || (result.manaPotionsUsed ?? 0) > 0
+          ? ` · Potions ❤${result.healthPotionsUsed ?? 0} 💧${result.manaPotionsUsed ?? 0}`
+          : ''}
       </p>
     </PixelPanel>
   );

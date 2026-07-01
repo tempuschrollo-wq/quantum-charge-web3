@@ -31,6 +31,31 @@ public final class QuantumCharge {
 		);
 	}
 
+	public static void notifyStats() {
+		if (!embedded()) {
+			return;
+		}
+		Game.platform.notifyQuantumChargeStats(
+				Statistics.enemiesSlain,
+				Dungeon.depth,
+				Statistics.goldCollected
+		);
+	}
+
+	/** Called after each floor load in embed mode — syncs stats and ends run at gate depth. */
+	public static void onFloorEntered() {
+		if (!embedded()) {
+			return;
+		}
+		notifyStats();
+		QuantumChargeSession s = QuantumChargeSession.get();
+		if (s.gateRunEnded || Dungeon.depth < s.targetDepth) {
+			return;
+		}
+		s.gateRunEnded = true;
+		notifyRunEnd(false);
+	}
+
 	public static void applyRunBonuses(Hero hero) {
 		if (!embedded() || hero == null) {
 			return;

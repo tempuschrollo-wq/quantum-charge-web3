@@ -28,9 +28,11 @@ import {
   POTION_PACK_SIZE,
   rollClearQuc,
   rollMobKillRewards,
+  SPD_MAX_DURATION_SECONDS,
 } from '@/utils/dungeon';
 import { previewSpdGoldExp, previewSpdQucReward } from '@/lib/spd/rewards';
 import type { SpdRunEndPayload } from '@/lib/spd/messages';
+import { gateTargetDepth } from '@/lib/spd/heroBridge';
 import { buildDemoEnergyStatus, grantEnergyFromExp } from '@/utils/energy';
 import { getMinGearLevelForDungeon } from '@/utils/gear';
 
@@ -41,6 +43,7 @@ interface DemoSession extends ActiveDungeonSession {
   demoHealthPotion: number;
   demoManaPotion: number;
   recentPotionUses: DungeonPotionUse[];
+  runMode: 'spd' | 'idle';
 }
 
 function withLiveTimer(session: ActiveDungeonSession): ActiveDungeonSession {
@@ -151,12 +154,17 @@ export function useDungeon() {
     let timeoutResult: EndDungeonResult | null = null;
 
     if (session) {
+      const maxDuration =
+        session.runMode === 'spd' ? SPD_MAX_DURATION_SECONDS : DUNGEON_MAX_DURATION_SECONDS;
       const elapsed = Math.floor((now - new Date(session.startedAt).getTime()) / 1000);
       session.elapsedSeconds = elapsed;
-      session.timeRemainingSeconds = Math.max(0, DUNGEON_MAX_DURATION_SECONDS - elapsed);
-      session.canComplete = session.totalMobsKilled >= DUNGEON_MOBS_REQUIRED;
+      session.timeRemainingSeconds = Math.max(0, maxDuration - elapsed);
+      session.canComplete =
+        session.runMode === 'spd'
+          ? false
+          : session.totalMobsKilled >= session.mobsRequired;
 
-      if (elapsed >= DUNGEON_MAX_DURATION_SECONDS && player) {
+      if (session.runMode !== 'spd' && elapsed >= DUNGEON_MAX_DURATION_SECONDS && player) {
         const newGold = player.gold + session.goldEarned;
         const newExp = player.exp + session.expEarned;
         const energyGrant = grantEnergyFromExp(
@@ -338,13 +346,13 @@ export function useDungeon() {
             dungeonLevel,
             startedAt,
             totalMobsKilled: 0,
-            mobsRequired: DUNGEON_MOBS_REQUIRED,
+            mobsRequired: 0,
             goldEarned: 0,
             expEarned: 0,
             gearLevelAtStart: playerMinGear,
             mobSpawnSeconds: DUNGEON_MOB_SPAWN_SECONDS,
-            maxDurationSeconds: DUNGEON_MAX_DURATION_SECONDS,
-            timeRemainingSeconds: DUNGEON_MAX_DURATION_SECONDS,
+            maxDurationSeconds: SPD_MAX_DURATION_SECONDS,
+            timeRemainingSeconds: SPD_MAX_DURATION_SECONDS,
             sessionHp: 100,
             sessionMana: 100,
             healthPotionsUsed: 0,
@@ -355,6 +363,7 @@ export function useDungeon() {
             demoHealthPotion: player.healthPotion,
             demoManaPotion: player.manaPotion,
             recentPotionUses: [],
+            runMode: 'spd',
           };
           await refreshStatus();
           return {
@@ -362,7 +371,7 @@ export function useDungeon() {
             message: 'Dungeon started! (Demo)',
             sessionId: demoSessionRef.current.sessionId,
             dungeonLevel,
-            mobsRequired: DUNGEON_MOBS_REQUIRED,
+            mobsRequired: 0,
             newEnergy: player.energy - DUNGEON_ENERGY_COST,
             energySpent: DUNGEON_ENERGY_COST,
           };
@@ -405,7 +414,8 @@ export function useDungeon() {
             payload.kills,
             payload.cleared,
           );
-          const cleared = payload.cleared || payload.depth >= 4 + session.dungeonLevel * 2;
+          const cleared =
+            payload.cleared || payload.depth >= gateTargetDepth(session.dungeonLevel);
           const newExp = player.exp + exp;
           const energyGrant = grantEnergyFromExp(player.energy, player.expEnergyBuffer, exp);
 
@@ -415,6 +425,8 @@ export function useDungeon() {
             status: payload.cleared ? 'completed' : 'abandoned',
             cleared,
             dungeonLevel: session.dungeonLevel,
+            spdDepth: payload.depth,
+            spdKills: payload.kills,
             totalMobsKilled: payload.kills,
             goldEarned: gold,
             expEarned: exp,
@@ -442,7 +454,11 @@ export function useDungeon() {
           gold: payload.gold,
           cleared: payload.cleared,
         });
-        if (result.success) applyEndResult(result);
+        if (result.success) {
+          applyEndResult(result);
+        } else {
+          setLastResult(result);
+        }
         await refreshStatus();
         return result;
       } finally {
@@ -456,6 +472,7 @@ export function useDungeon() {
       applyEndResult,
       refreshStatus,
       setDemoCooldownUntil,
+      setLastResult,
     ],
   );
 

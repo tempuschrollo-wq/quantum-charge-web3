@@ -13,6 +13,8 @@ export interface AvailableDungeon {
   /** $QUC on successful clear */
   qucClearMin: number;
   qucClearMax: number;
+  /** SPD gate target depth for $QUC payout */
+  targetDepth?: number;
   mobsRequired: number;
   mobSpawnSeconds: number;
   maxDurationSeconds: number;
@@ -92,6 +94,8 @@ export interface EndDungeonResult {
   status?: 'completed' | 'abandoned' | 'timeout';
   cleared?: boolean;
   dungeonLevel?: number;
+  spdDepth?: number;
+  spdKills?: number;
   totalMobsKilled?: number;
   goldEarned?: number;
   expEarned?: number;

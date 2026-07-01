@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PageLayout } from '@/components/ui/PageLayout';
 import { DungeonLobby } from '@/components/dungeon/DungeonLobby';
 import { SpdDungeonEmbed } from '@/components/dungeon/SpdDungeonEmbed';
@@ -10,6 +10,7 @@ import { usePlayerStore } from '@/stores/playerStore';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Panel';
 import { gateTargetDepth, isPremiumUnlockedForArchetype } from '@/lib/spd/heroBridge';
+import { getMinGearLevelForDungeon } from '@/utils/gear';
 import type { SpdRunEndPayload } from '@/lib/spd/messages';
 
 export function DungeonPage() {
@@ -34,12 +35,15 @@ export function DungeonPage() {
   const [selectedDungeonLevel, setSelectedDungeonLevel] = useState(1);
   const [inRun, setInRun] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
+  const [runEndError, setRunEndError] = useState<string | null>(null);
   const [runRewards, setRunRewards] = useState({ kills: 0, gold: 0, exp: 0, depth: 0 });
   const [usePremiumHero, setUsePremiumHero] = useState(false);
+  const endingRef = useRef(false);
 
   const inDungeon = Boolean(activeSession);
   const targetDepth = gateTargetDepth(selectedDungeonLevel);
   const hasArchetype = Boolean(player?.archetype);
+  const selectedDungeon = dungeons.find((d) => d.dungeonLevel === selectedDungeonLevel);
 
   const premiumUnlocked = useMemo(() => {
     if (!player?.archetype) return false;
@@ -55,23 +59,36 @@ export function DungeonPage() {
 
   const finishRun = useCallback(
     async (payload?: SpdRunEndPayload) => {
-      if (payload) {
-        await endSpdDungeon(payload);
-      } else if (activeSession) {
-        await endSpdDungeon({
-          cleared: false,
-          kills: runRewards.kills,
-          gold: runRewards.gold,
-          depth: runRewards.depth,
-        });
+      if (endingRef.current) return;
+      endingRef.current = true;
+      setRunEndError(null);
+
+      try {
+        let result;
+        if (payload) {
+          result = await endSpdDungeon(payload);
+        } else if (activeSession) {
+          result = await endSpdDungeon({
+            cleared: false,
+            kills: runRewards.kills,
+            gold: runRewards.gold,
+            depth: runRewards.depth,
+          });
+        }
+        if (result && !result.success) {
+          setRunEndError(result.message);
+        }
+      } finally {
+        setInRun(false);
+        endingRef.current = false;
       }
-      setInRun(false);
     },
     [activeSession, endSpdDungeon, runRewards.depth, runRewards.gold, runRewards.kills],
   );
 
   const handleEnter = async () => {
     setStartError(null);
+    setRunEndError(null);
 
     if (!player) {
       setStartError('Connect your wallet and create a character first.');
@@ -80,6 +97,18 @@ export function DungeonPage() {
 
     if (!player.archetype) {
       setStartError('Finish character setup (pick a class) before entering the dungeon.');
+      return;
+    }
+
+    const required = getMinGearLevelForDungeon(selectedDungeonLevel);
+    const minGear = Math.min(
+      gears.weapon.level,
+      gears.helmet.level,
+      gears.armor.level,
+      gears.boots.level,
+    );
+    if (minGear < required) {
+      setStartError(`Need all gear slots at Lv.${required}+ for Gate ${selectedDungeonLevel}.`);
       return;
     }
 
@@ -125,11 +154,17 @@ export function DungeonPage() {
       <div className="dungeon-raven-page dungeon-raven-page--spd">
         <div className="dungeon-run-topbar">
           <div className="dungeon-run-topbar__left">
-            <Button variant="default" className="dungeon-field-back" onClick={() => void finishRun()}>
+            <Button
+              variant="default"
+              className="dungeon-field-back"
+              disabled={isActioning}
+              onClick={() => void finishRun()}
+            >
               ← Gate lobby
             </Button>
             <p className="dungeon-field-header__title">
               Gate {selectedDungeonLevel} · depth {runRewards.depth}/{targetDepth}
+              {runRewards.kills > 0 && ` · ${runRewards.kills} kills`}
             </p>
           </div>
           <div className="dungeon-run-topbar__stats">
@@ -165,6 +200,7 @@ export function DungeonPage() {
           onAbandon={() => void finishRun()}
         />
 
+        {runEndError && <p className="dungeon-start-error">{runEndError}</p>}
         <DungeonRewardSummary result={lastResult} />
       </div>
     );
@@ -173,7 +209,8 @@ export function DungeonPage() {
   return (
     <PageLayout
       title="Dungeon Gate"
-      subtitle="Roguelike descent — deeper runs earn more $QUC. Energy, cooldown, and daily caps limit farming."
+      className="dungeon-page"
+      subtitle="Roguelike descent — reach gate depth or find the amulet for $QUC. Gear gates unlock higher gates."
     >
       <DungeonLobby
         dungeons={dungeons}
@@ -192,6 +229,13 @@ export function DungeonPage() {
       />
 
       {startError && <p className="dungeon-start-error">{startError}</p>}
+
+      {selectedDungeon && (
+        <p className="dungeon-page__gate-hint">
+          Gate {selectedDungeonLevel}: reach depth <b>{selectedDungeon.targetDepth ?? targetDepth}</b>{' '}
+          for clear payout · $QUC {selectedDungeon.qucClearMin}–{selectedDungeon.qucClearMax}
+        </p>
+      )}
 
       <DungeonRewardSummary result={lastResult} />
 

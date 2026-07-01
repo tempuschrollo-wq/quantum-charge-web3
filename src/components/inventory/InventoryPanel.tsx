@@ -1,14 +1,13 @@
 import type { PlayerGears } from '@/types';
+import type { GearSlot } from '@/types';
+import { GearSlotImage } from '@/components/gear/GearSlotImage';
 import {
-  ArmorIcon,
-  BootsIcon,
   GoldIcon,
   HealthPotionIcon,
-  HelmetIcon,
   ManaPotionIcon,
   QucIcon,
-  WeaponIcon,
 } from '@/components/icons/GameIcons';
+import { usePlayerStore } from '@/stores/playerStore';
 import { formatNumber } from '@/utils/gear';
 
 interface InventoryPanelProps {
@@ -20,12 +19,7 @@ interface InventoryPanelProps {
   compact?: boolean;
 }
 
-const GEAR_ICONS = {
-  weapon: WeaponIcon,
-  helmet: HelmetIcon,
-  armor: ArmorIcon,
-  boots: BootsIcon,
-} as const;
+const GEAR_SLOTS: GearSlot[] = ['weapon', 'helmet', 'armor', 'boots'];
 
 export function InventoryPanel({
   healthPotion,
@@ -35,6 +29,8 @@ export function InventoryPanel({
   gears,
   compact = false,
 }: InventoryPanelProps) {
+  const archetype = usePlayerStore((s) => s.player?.archetype);
+
   return (
     <div className={`inventory-panel qc-panel ${compact ? 'inventory-panel--compact' : ''}`}>
       <div className="inventory-panel__header">
@@ -60,12 +56,11 @@ export function InventoryPanel({
         </div>
 
         {gears &&
-          (Object.keys(GEAR_ICONS) as (keyof PlayerGears)[]).map((slot) => {
-            const Icon = GEAR_ICONS[slot];
+          GEAR_SLOTS.map((slot) => {
             const item = gears[slot];
             return (
               <div key={slot} className="inventory-slot inventory-slot--gear" title={slot}>
-                <Icon size={20} />
+                <GearSlotImage slot={slot} archetype={archetype} size={28} />
                 <span className="inventory-slot__lvl">Lv.{item.level}</span>
               </div>
             );

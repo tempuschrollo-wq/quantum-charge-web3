@@ -23,6 +23,7 @@ export function GearLoadoutPanel() {
           <GearSlotCard
             key={slot}
             gear={gears[slot]}
+            archetype={player.archetype}
             selected={selectedSlot === slot}
             onClick={() => setSelectedSlot(slot)}
           />

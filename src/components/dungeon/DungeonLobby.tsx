@@ -148,7 +148,9 @@ export function DungeonLobby({
                 <QucIcon size={16} />
                 {formatRewardRange(d.qucClearMin, d.qucClearMax)}
               </p>
-              <p className="dungeon-gate-card__req">Gear Lv.{d.minGearLevel}+</p>
+              <p className="dungeon-gate-card__req">
+                Gear Lv.{d.minGearLevel}+ · Depth {d.targetDepth ?? '—'}
+              </p>
             </button>
           ))}
         </div>

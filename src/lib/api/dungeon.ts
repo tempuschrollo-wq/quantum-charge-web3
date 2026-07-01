@@ -25,6 +25,7 @@ function mapAvailableDungeon(raw: Record<string, unknown>): AvailableDungeon {
     expPerMinMax: (raw.exp_per_min_max ?? 25) as number,
     qucClearMin: (raw.quc_clear_min ?? 50) as number,
     qucClearMax: (raw.quc_clear_max ?? 100) as number,
+    targetDepth: (raw.target_depth as number) ?? undefined,
     mobsRequired: (raw.mobs_required ?? 20) as number,
     mobSpawnSeconds: (raw.mob_spawn_seconds ?? 15) as number,
     maxDurationSeconds: (raw.max_duration_seconds ?? 300) as number,
@@ -82,7 +83,9 @@ function mapEndResult(raw: Record<string, unknown>): EndDungeonResult {
     status,
     cleared,
     dungeonLevel: raw.dungeon_level as number,
-    totalMobsKilled: raw.total_mobs_killed as number,
+    spdDepth: (raw.spd_depth as number) ?? undefined,
+    spdKills: (raw.spd_kills as number) ?? undefined,
+    totalMobsKilled: (raw.spd_kills as number) ?? (raw.total_mobs_killed as number),
     goldEarned: raw.gold_earned as number,
     expEarned: raw.exp_earned as number,
     qucEarned: raw.quc_earned as number,
@@ -140,6 +143,8 @@ function parseRpcError(error: { message: string }): string {
   if (m.includes('Gear level')) return m;
   if (m.includes('archetype')) return 'Select an archetype first.';
   if (m.includes('Already in')) return 'You are already in a dungeon.';
+  if (m.includes('Session already ended')) return 'Run already finalized.';
+  if (m.includes('Session not found')) return 'Dungeon session expired.';
   return m;
 }
 
