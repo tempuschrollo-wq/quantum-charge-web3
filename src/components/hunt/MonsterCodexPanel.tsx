@@ -2,6 +2,7 @@ import type { IdleMonsterDef } from '@/data/idleMonsters';
 import { formatBrackets } from '@/data/idleMonsters';
 import type { MonsterZone } from '@/data/monsterZones';
 import { MONSTER_ZONES } from '@/data/monsterZones';
+import { useState } from 'react';
 
 interface MonsterCodexPanelProps {
   zone: MonsterZone;
@@ -18,6 +19,8 @@ export function MonsterCodexPanel({
   activeMobId,
   playerLevel,
 }: MonsterCodexPanelProps) {
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
   return (
     <div className="monster-codex-panel">
       <div className="monster-codex-panel__toolbar">
@@ -50,7 +53,17 @@ export function MonsterCodexPanel({
               className={`monster-codex-tile ${active ? 'monster-codex-tile--active' : ''} ${!eligible ? 'monster-codex-tile--dim' : ''}`}
               title={m.name}
             >
-              <span className="monster-codex-tile__emoji">{m.emoji}</span>
+              {m.imagePath && !failedImages[m.id] ? (
+                <img
+                  src={m.imagePath}
+                  alt=""
+                  className="monster-codex-tile__art"
+                  draggable={false}
+                  onError={() => setFailedImages((prev) => ({ ...prev, [m.id]: true }))}
+                />
+              ) : (
+                <span className="monster-codex-tile__emoji">{m.emoji}</span>
+              )}
               <span className="monster-codex-tile__bracket">{formatBrackets(m)}</span>
               <span className="monster-codex-tile__name">{m.name}</span>
             </article>

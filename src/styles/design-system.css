@@ -932,6 +932,34 @@
   margin-top: var(--qc-space-4);
 }
 
+.wallet-actions--form {
+  gap: var(--qc-space-4);
+}
+
+.wallet-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qc-space-2);
+  font-size: 0.875rem;
+  color: var(--qc-text-secondary);
+}
+
+.wallet-field__input {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  padding: var(--qc-space-2) var(--qc-space-3);
+  border: 1px solid var(--qc-border);
+  border-radius: var(--qc-radius-sm);
+  background: var(--qc-surface-elevated);
+  color: var(--qc-text-primary);
+}
+
+.wallet-balance__feedback {
+  margin-top: var(--qc-space-3);
+  font-size: 0.875rem;
+  color: var(--qc-text-secondary);
+}
+
 .monster-page__meta {
   display: flex;
   flex-wrap: wrap;
@@ -2044,10 +2072,15 @@
 }
 
 .idle-hunt-arena__sprite--mob {
-  min-height: 5rem;
+  min-height: 7rem;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.idle-hunt-arena__sprite--mob .mob-sprite--xl {
+  width: 112px;
+  height: 112px;
 }
 
 .idle-hunt-arena__label {
@@ -2475,12 +2508,13 @@
   align-items: center;
   justify-content: center;
   gap: 0.15rem;
-  min-height: 4.75rem;
+  min-height: 5.5rem;
   padding: 0.35rem 0.2rem;
   background: rgba(0, 0, 0, 0.22);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 2px;
   text-align: center;
+  overflow: hidden;
 }
 
 .monster-codex-tile--active {
@@ -2496,6 +2530,14 @@
 .monster-codex-tile__emoji {
   font-size: 1.75rem;
   line-height: 1;
+}
+
+.monster-codex-tile__art {
+  width: 3.25rem;
+  height: 3.25rem;
+  object-fit: contain;
+  object-position: center bottom;
+  display: block;
 }
 
 .monster-codex-tile__bracket {

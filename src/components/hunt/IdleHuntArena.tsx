@@ -16,14 +16,15 @@ interface IdleHuntArenaProps {
   onToggleRunning: () => void;
 }
 
-function toMobDef(emoji: string, name: string): MonsterDefinition {
+function toMobDef(mob: SpawnedIdleMob): MonsterDefinition {
   return {
-    id: 'idle',
-    name,
+    id: mob.def.id,
+    name: mob.def.name,
     dungeonLevel: 0,
     levelMin: 1,
     levelMax: 99,
-    emoji,
+    emoji: mob.def.emoji,
+    spritePath: mob.def.imagePath,
   };
 }
 
@@ -58,7 +59,7 @@ export function IdleHuntArena({
         {mob ? (
           <>
             <div className="idle-hunt-arena__sprite idle-hunt-arena__sprite--mob">
-              <MobSprite monster={toMobDef(mob.def.emoji, mob.def.name)} size="lg" animated={running} />
+              <MobSprite monster={toMobDef(mob)} size="xl" animated={running} />
               {hits
                 .filter((h) => h.side === 'player')
                 .map((h) => (
