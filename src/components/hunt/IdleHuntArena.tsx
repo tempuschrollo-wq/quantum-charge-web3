@@ -3,7 +3,7 @@ import { MobSprite } from '@/components/dungeon/MobSprite';
 import { Button } from '@/components/ui/Button';
 import type { HuntDamageHit } from '@/hooks/useIdleHunt';
 import type { SpawnedIdleMob } from '@/data/idleMonsters';
-import type { MonsterDefinition } from '@/data/monsters';
+import { idleMobToSpriteDef } from '@/lib/assets/monsterAssets';
 import { playerToCustomization } from '@/utils/character';
 import type { Player } from '@/types';
 
@@ -14,18 +14,6 @@ interface IdleHuntArenaProps {
   log: string | null;
   running: boolean;
   onToggleRunning: () => void;
-}
-
-function toMobDef(mob: SpawnedIdleMob): MonsterDefinition {
-  return {
-    id: mob.def.id,
-    name: mob.def.name,
-    dungeonLevel: 0,
-    levelMin: 1,
-    levelMax: 99,
-    emoji: mob.def.emoji,
-    spritePath: mob.def.imagePath,
-  };
 }
 
 export function IdleHuntArena({
@@ -59,7 +47,12 @@ export function IdleHuntArena({
         {mob ? (
           <>
             <div className="idle-hunt-arena__sprite idle-hunt-arena__sprite--mob">
-              <MobSprite monster={toMobDef(mob)} size="xl" animated={running} />
+              <MobSprite
+                monster={idleMobToSpriteDef(mob.def)}
+                size="xl"
+                className="mob-sprite--hunt"
+                animated={running}
+              />
               {hits
                 .filter((h) => h.side === 'player')
                 .map((h) => (

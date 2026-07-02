@@ -1198,6 +1198,13 @@
   height: 128px;
 }
 
+.mob-sprite--hunt {
+  width: 176px;
+  height: 176px;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
 .battle-panel {
   display: flex;
   flex-direction: column;

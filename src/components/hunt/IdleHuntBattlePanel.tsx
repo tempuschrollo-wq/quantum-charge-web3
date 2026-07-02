@@ -4,7 +4,7 @@ import { MobSprite } from '@/components/dungeon/MobSprite';
 import { Button } from '@/components/ui/Button';
 import type { HuntDamageHit } from '@/hooks/useIdleHunt';
 import type { SpawnedIdleMob } from '@/data/idleMonsters';
-import type { MonsterDefinition } from '@/data/monsters';
+import { idleMobToSpriteDef } from '@/lib/assets/monsterAssets';
 import { playerToCustomization } from '@/utils/character';
 import type { Player } from '@/types';
 
@@ -16,17 +16,6 @@ interface IdleHuntBattlePanelProps {
   running: boolean;
   sessionKills: number;
   onToggleRunning: () => void;
-}
-
-function toMobDef(emoji: string, name: string): MonsterDefinition {
-  return {
-    id: 'idle',
-    name,
-    dungeonLevel: 0,
-    levelMin: 1,
-    levelMax: 99,
-    emoji,
-  };
 }
 
 function difficultyLabel(tier: number): string {
@@ -87,7 +76,7 @@ export function IdleHuntBattlePanel({
               customization={customization}
               variant="stage"
               animated={running}
-              portraitHeight={168}
+              portraitHeight={200}
               portraitFit="contain"
               showAura
             />
@@ -118,8 +107,9 @@ export function IdleHuntBattlePanel({
             <>
               <div className="idle-hunt-battle__mob-wrap">
                 <MobSprite
-                  monster={toMobDef(mob.def.emoji, mob.def.name)}
+                  monster={idleMobToSpriteDef(mob.def)}
                   size="xl"
+                  className="mob-sprite--hunt"
                   animated={running}
                 />
               </div>

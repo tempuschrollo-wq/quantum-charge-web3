@@ -2072,15 +2072,15 @@
 }
 
 .idle-hunt-arena__sprite--mob {
-  min-height: 7rem;
+  min-height: 10rem;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.idle-hunt-arena__sprite--mob .mob-sprite--xl {
-  width: 112px;
-  height: 112px;
+.idle-hunt-arena__sprite--mob .mob-sprite--hunt {
+  width: 11rem;
+  height: 11rem;
 }
 
 .idle-hunt-arena__label {
@@ -2412,13 +2412,38 @@
 
 .monster-fields-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.55fr);
   gap: var(--qc-space-3);
-  align-items: start;
+  align-items: stretch;
+  min-height: min(72vh, 40rem);
 }
 
 .monster-fields-layout__codex {
   padding: var(--qc-space-3) !important;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.monster-fields-layout__codex .monster-codex-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.monster-fields-layout__battle {
+  min-height: 100%;
+}
+
+.monster-fields-layout__battle .idle-hunt-battle {
+  min-height: 100%;
+}
+
+.monster-codex-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
 }
 
@@ -2473,12 +2498,13 @@
 .monster-field__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3px;
-  padding: var(--qc-space-2);
+  gap: 6px;
+  padding: var(--qc-space-3);
   border: 1px solid var(--qc-border);
   border-radius: var(--qc-radius-md);
-  min-height: 16rem;
-  max-height: min(52vh, 26rem);
+  flex: 1;
+  min-height: 22rem;
+  max-height: none;
   overflow-y: auto;
 }
 
@@ -2506,10 +2532,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.15rem;
-  min-height: 5.5rem;
-  padding: 0.35rem 0.2rem;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  min-height: 8.25rem;
+  padding: 0.4rem 0.25rem 0.35rem;
   background: rgba(0, 0, 0, 0.22);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 2px;
@@ -2533,21 +2559,23 @@
 }
 
 .monster-codex-tile__art {
-  width: 3.25rem;
-  height: 3.25rem;
+  width: 5.5rem;
+  height: 5.5rem;
   object-fit: contain;
   object-position: center bottom;
   display: block;
+  flex-shrink: 0;
 }
 
 .monster-codex-tile__bracket {
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   color: var(--qc-gold);
+  line-height: 1.15;
 }
 
 .monster-codex-tile__name {
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   color: var(--qc-text-secondary);
   line-height: 1.2;
 }
@@ -2555,7 +2583,9 @@
 .idle-hunt-battle {
   padding: var(--qc-space-3) !important;
   gap: var(--qc-space-3);
-  min-height: 16rem;
+  min-height: 20rem;
+  display: flex;
+  flex-direction: column;
 }
 
 .idle-hunt-battle__header {
@@ -2586,12 +2616,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: end;
-  gap: var(--qc-space-2);
-  padding: var(--qc-space-3);
+  gap: var(--qc-space-3);
+  padding: var(--qc-space-4);
   background: linear-gradient(180deg, rgba(8, 6, 14, 0.95), rgba(14, 10, 22, 0.98));
   border: 1px solid var(--qc-border);
   border-radius: var(--qc-radius-md);
-  min-height: 13rem;
+  min-height: 18rem;
+  flex: 1;
 }
 
 .idle-hunt-battle__combatant {
@@ -2603,12 +2634,27 @@
 }
 
 .idle-hunt-battle__combatant--player .character-preview-stage {
-  min-height: 7.5rem !important;
-  max-height: 8.5rem !important;
+  min-height: 9.5rem !important;
+  max-height: 10.5rem !important;
 }
 
 .idle-hunt-battle__combatant--player .character-hero-img-wrap--portrait {
-  height: 7.5rem !important;
+  height: 9.5rem !important;
+}
+
+.idle-hunt-battle__mob-wrap {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 10rem;
+  width: 100%;
+  position: relative;
+}
+
+.idle-hunt-battle__mob-wrap .mob-sprite--hunt {
+  width: 11rem;
+  height: 11rem;
+  max-width: 100%;
 }
 
 .idle-hunt-battle__center {
