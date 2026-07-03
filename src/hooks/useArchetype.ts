@@ -54,6 +54,7 @@ export function useArchetype() {
               archetype,
               level: 1,
               exp: 0,
+              totalMobKills: 0,
               gold: 500,
               qucBalance: 2500,
               personalBurn: 0,
