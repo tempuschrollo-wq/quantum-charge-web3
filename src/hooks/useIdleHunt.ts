@@ -5,7 +5,7 @@ import { applyMonsterFieldKill } from '@/lib/api';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { usePlayerStore } from '@/stores/playerStore';
 import { applyFoodBuffToStats } from '@/utils/buffs';
-import { getAverageGearLevel } from '@/utils/gear';
+import { rollHitDamage } from '@/utils/combat';
 
 const ATTACK_INTERVAL_MS = 720;
 const CRIT_CHANCE = 0.18;
@@ -38,17 +38,14 @@ export function useIdleHunt() {
 
   const computeHitDamage = useCallback(() => {
     if (!player?.baseStats || !player.archetype) return { damage: 12, isCrit: false };
-    const buffed = applyFoodBuffToStats(player.baseStats, player.activeFoodBuff);
-    const gear = getAverageGearLevel(gears);
-    const archMult =
-      player.archetype === 'fighter' ? 1.2 : player.archetype === 'mage' ? 1.15 : 1.1;
-    const base = Math.round(
-      (buffed.attack + buffed.intelligence * 0.35 + gears.weapon.attack + gear * 3) * archMult,
-    );
-    const variance = 0.88 + Math.random() * 0.24;
-    const isCrit = Math.random() < CRIT_CHANCE;
-    const damage = Math.max(8, Math.round(base * variance * (isCrit ? CRIT_MULT : 1)));
-    return { damage, isCrit };
+    const baseStats = applyFoodBuffToStats(player.baseStats, player.activeFoodBuff);
+    return rollHitDamage({
+      archetype: player.archetype,
+      baseStats,
+      gears,
+      critChance: CRIT_CHANCE,
+      critMult: CRIT_MULT,
+    });
   }, [player, gears]);
 
   const pushHit = useCallback((amount: number, isCrit: boolean) => {

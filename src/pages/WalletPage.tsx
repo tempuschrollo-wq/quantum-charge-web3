@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { PageLayout } from '@/components/ui/PageLayout';
 import { Panel } from '@/components/ui/Panel';
 import { Button } from '@/components/ui/Button';
-import { BattlePassPanel } from '@/components/wallet/BattlePassPanel';
 import { QucDepositTutorial } from '@/components/wallet/QucDepositTutorial';
 import { useQucOnchainBalance } from '@/hooks/useQucOnchainBalance';
 import { useQucPrice } from '@/hooks/useQucPrice';
@@ -196,8 +195,6 @@ export function WalletPage() {
           copied={copied}
         />
       </Panel>
-
-      <BattlePassPanel />
     </PageLayout>
   );
 }

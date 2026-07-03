@@ -9,6 +9,7 @@ export {
   updatePlayerAppearance,
   updatePlayerUsername,
   purchaseHeroSkin,
+  equipOwnedHero,
   equipHeroSkin,
   applyMonsterFieldKill,
 } from './player';

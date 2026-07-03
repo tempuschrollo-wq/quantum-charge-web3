@@ -6,7 +6,9 @@ import type { HuntDamageHit } from '@/hooks/useIdleHunt';
 import type { SpawnedIdleMob } from '@/data/idleMonsters';
 import { idleMobToSpriteDef } from '@/lib/assets/monsterAssets';
 import { playerToCustomization } from '@/utils/character';
+import { computeCombatPower } from '@/utils/combat';
 import type { Player } from '@/types';
+import { usePlayerStore } from '@/stores/playerStore';
 
 interface IdleHuntBattlePanelProps {
   player: Player | null;
@@ -34,8 +36,10 @@ export function IdleHuntBattlePanel({
   sessionKills,
   onToggleRunning,
 }: IdleHuntBattlePanelProps) {
+  const gears = usePlayerStore((s) => s.gears);
   const [battleSeconds, setBattleSeconds] = useState(0);
   const customization = player?.archetype ? playerToCustomization(player) : null;
+  const combatPower = computeCombatPower(player, gears);
   const tier = mob?.bracketTier ?? 0;
   const diff = difficultyLabel(tier);
   const diffClass =
@@ -61,7 +65,8 @@ export function IdleHuntBattlePanel({
             Battle Mode <span className={`battle-difficulty ${diffClass}`}>{diff}</span>
           </h2>
           <p className="idle-hunt-battle__subtitle">
-            {running ? `In battle · ${battleSeconds}s` : 'Paused'} · Kills {sessionKills}
+            {running ? `In battle · ${battleSeconds}s` : 'Paused'} · Kills {sessionKills} · Power{' '}
+            <b>{combatPower}</b>
           </p>
         </div>
         <Button variant={running ? 'default' : 'primary'} onClick={onToggleRunning}>

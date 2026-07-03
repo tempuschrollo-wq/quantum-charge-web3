@@ -1,5 +1,4 @@
 import { PageLayout } from '@/components/ui/PageLayout';
-import { InventoryPanel } from '@/components/inventory/InventoryPanel';
 import { CharacterHeroCard } from '@/components/character/CharacterHeroCard';
 import { GearLoadoutPanel } from '@/components/character/GearLoadoutPanel';
 import { ArchetypePanel } from '@/components/archetype/ArchetypePanel';
@@ -27,13 +26,6 @@ export function HomePage() {
         </div>
         <aside className="character-page__aside">
           <UnlockedHeroPicker />
-          <InventoryPanel
-            healthPotion={player?.healthPotion ?? 0}
-            manaPotion={player?.manaPotion ?? 0}
-            gold={player?.gold ?? 0}
-            qucBalance={player?.qucBalance ?? 0}
-            gears={gears}
-          />
           <ArchetypePanel />
         </aside>
       </div>

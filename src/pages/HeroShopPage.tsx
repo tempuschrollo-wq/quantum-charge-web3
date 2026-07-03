@@ -1,6 +1,7 @@
 import { PageLayout } from '@/components/ui/PageLayout';
 import { Panel } from '@/components/ui/Panel';
 import { Button } from '@/components/ui/Button';
+import { BattlePassPanel } from '@/components/wallet/BattlePassPanel';
 import { HeroPortraitImage } from '@/components/character/HeroPortraitImage';
 import { useHeroShop } from '@/hooks/useHeroShop';
 import { useUsdcBalance } from '@/hooks/useUsdcBalance';
@@ -47,6 +48,8 @@ export function HeroShopPage() {
         )
       }
     >
+      <BattlePassPanel />
+
       <div className="hero-shop-grid">
         {availableSkins.map((skin) => {
           const owned = (player.ownedPremiumSkins ?? []).includes(skin.id);

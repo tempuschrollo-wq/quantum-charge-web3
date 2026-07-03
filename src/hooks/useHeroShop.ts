@@ -1,11 +1,9 @@
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { useCallback, useState } from 'react';
-import { fetchPlayerById, purchaseHeroSkin, equipHeroSkin } from '@/lib/api';
-import { changeArchetypeInDb } from '@/lib/api/burn';
+import { fetchPlayerById, purchaseHeroSkin, equipOwnedHero } from '@/lib/api';
 import {
   getAllPremiumHeroes,
   getHeroSkin,
-  hasPremiumUnlock,
   isPremiumSkin,
   type HeroSkin,
 } from '@/lib/characters/heroSkins';
@@ -13,21 +11,6 @@ import { isMerchantWalletConfigured, isPaymentsLive } from '@/lib/solana/config'
 import { formatSolanaRpcError } from '@/lib/solana/rpcErrors';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { usePlayerStore } from '@/stores/playerStore';
-import { computePlayerBaseStats } from '@/utils/archetype';
-
-function buildEquipUpdate(
-  player: NonNullable<ReturnType<typeof usePlayerStore.getState>['player']>,
-  skin: HeroSkin,
-) {
-  const archetype = skin.archetype;
-  const gender = skin.gender;
-  return {
-    archetype,
-    gender,
-    heroSkinId: skin.id,
-    baseStats: computePlayerBaseStats(archetype, player.level, skin.id),
-  };
-}
 
 export function useHeroShop() {
   const [isProcessing, setIsProcessing] = useState(false);
@@ -38,11 +21,34 @@ export function useHeroShop() {
   const isOfflineMode = usePlayerStore((s) => s.isOfflineMode);
   const applyPlayerUpdate = usePlayerStore((s) => s.applyPlayerUpdate);
   const addOwnedPremiumSkin = usePlayerStore((s) => s.addOwnedPremiumSkin);
-  const applyArchetypeChange = usePlayerStore((s) => s.applyArchetypeChange);
+  const applyHeroEquip = usePlayerStore((s) => s.applyHeroEquip);
 
   const availableSkins: HeroSkin[] = getAllPremiumHeroes();
 
   const equippedSkinId = player?.heroSkinId ?? null;
+
+  const equipOwned = useCallback(
+    async (skin: HeroSkin) => {
+      if (!player) return { success: false, message: 'Connect wallet first.' };
+
+      setIsProcessing(true);
+      setMessage(null);
+      try {
+        if (!isOfflineMode && isSupabaseConfigured) {
+          const result = await equipOwnedHero(player.id, skin);
+          if (!result.success) return result;
+        }
+
+        applyHeroEquip(skin);
+        const msg = `${skin.name} equipped!`;
+        setMessage(msg);
+        return { success: true, message: msg };
+      } finally {
+        setIsProcessing(false);
+      }
+    },
+    [player, isOfflineMode, applyHeroEquip],
+  );
 
   const purchaseAndEquip = useCallback(
     async (skinId: string) => {
@@ -54,38 +60,10 @@ export function useHeroShop() {
       if (!skin) return { success: false, message: 'Invalid hero.' };
 
       const owned = player.ownedPremiumSkins ?? [];
-      const premiumUnlocked = hasPremiumUnlock(owned) || player.battlePassOwned;
+      const battlePassOwned = skinId === 'julio' && player.battlePassOwned;
 
-      if (owned.includes(skinId) || (skinId === 'julio' && player.battlePassOwned)) {
-        setIsProcessing(true);
-        setMessage(null);
-        try {
-          if (skin.archetype !== player.archetype) {
-            if (!premiumUnlocked) {
-              return { success: false, message: 'Need a premium hero to swap class for free.' };
-            }
-            if (!isOfflineMode && isSupabaseConfigured) {
-              const archResult = await changeArchetypeInDb(player.id, skin.archetype, 0);
-              if (!archResult.success) return archResult;
-              applyArchetypeChange(skin.archetype, 0);
-            } else {
-              applyArchetypeChange(skin.archetype, 0);
-            }
-          }
-
-          if (!isOfflineMode && isSupabaseConfigured) {
-            const equipResult = await equipHeroSkin(player.id, skin.id);
-            if (!equipResult.success) return equipResult;
-          }
-
-          const current = usePlayerStore.getState().player ?? player;
-          applyPlayerUpdate(buildEquipUpdate(current, skin));
-          const msg = `${skin.name} equipped!`;
-          setMessage(msg);
-          return { success: true, message: msg };
-        } finally {
-          setIsProcessing(false);
-        }
+      if (owned.includes(skinId) || battlePassOwned) {
+        return equipOwned(skin);
       }
 
       if (equippedSkinId === skinId) {
@@ -108,7 +86,7 @@ export function useHeroShop() {
       try {
         if (isOfflineMode || !isSupabaseConfigured) {
           addOwnedPremiumSkin(skin.id);
-          applyPlayerUpdate(buildEquipUpdate(player, skin));
+          applyHeroEquip(skin);
           const note = isPremium ? `${skin.name} unlocked (demo).` : `Switched to ${skin.name}.`;
           setMessage(note);
           return { success: true, message: note };
@@ -146,19 +124,21 @@ export function useHeroShop() {
 
         if (!result.success) return { success: false, message: result.message };
 
+        addOwnedPremiumSkin(skin.id);
+
+        const equipResult = await equipOwnedHero(player.id, skin);
+        if (!equipResult.success) {
+          setMessage(equipResult.message);
+          return equipResult;
+        }
+
+        applyHeroEquip(skin);
+
         const refreshed = await fetchPlayerById(player.id);
         if (refreshed) {
-          addOwnedPremiumSkin(skin.id);
           applyPlayerUpdate({
             ...refreshed,
-            ...buildEquipUpdate({ ...player, ...refreshed }, skin),
             ownedPremiumSkins: [...new Set([...(refreshed.ownedPremiumSkins ?? []), skin.id])],
-          });
-        } else {
-          addOwnedPremiumSkin(skin.id);
-          applyPlayerUpdate({
-            ...buildEquipUpdate(player, skin),
-            qucBalance: result.data.qucBalance,
           });
         }
 
@@ -179,7 +159,8 @@ export function useHeroShop() {
       sendTransaction,
       applyPlayerUpdate,
       addOwnedPremiumSkin,
-      applyArchetypeChange,
+      applyHeroEquip,
+      equipOwned,
     ],
   );
 

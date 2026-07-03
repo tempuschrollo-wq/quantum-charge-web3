@@ -3047,8 +3047,16 @@
 }
 
 .spd-embed__status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   font-size: 8px;
   color: #8a7aa8;
+}
+
+.spd-embed__power {
+  color: #c4b5fd;
+  font-weight: 600;
 }
 
 .spd-embed__live {

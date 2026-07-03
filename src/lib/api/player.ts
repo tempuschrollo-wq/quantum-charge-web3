@@ -1,3 +1,4 @@
+import type { HeroSkin } from '@/lib/characters/heroSkins';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { ActiveArchetypeId } from '@/types/archetype';
 import type { Player } from '@/types';
@@ -351,7 +352,32 @@ export async function updatePlayerAppearance(
   return { success: true, data: undefined };
 }
 
-/** Equip an already-unlocked hero skin (persists hero_skin + optional archetype swap) */
+/** Equip owned hero — updates skin, archetype, and gender (free for premium owners) */
+export async function equipOwnedHero(
+  playerId: string,
+  skin: Pick<HeroSkin, 'id' | 'archetype' | 'gender'>,
+): Promise<ApiResult<void>> {
+  if (!isSupabaseConfigured) {
+    return { success: false, message: 'Supabase is not configured.' };
+  }
+
+  const { error } = await supabase
+    .from('players')
+    .update({
+      hero_skin: skin.id,
+      archetype: skin.archetype,
+      gender: skin.gender,
+    })
+    .eq('id', playerId);
+
+  if (error) {
+    return { success: false, message: mapSupabaseError(error) };
+  }
+
+  return { success: true, data: undefined };
+}
+
+/** @deprecated use equipOwnedHero */
 export async function equipHeroSkin(
   playerId: string,
   heroSkinId: string,

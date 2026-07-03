@@ -99,6 +99,7 @@ export function SpdDungeonEmbed({
       gears,
       foodBuff: player.activeFoodBuff,
       usePremium,
+      player,
     });
 
     return {
@@ -195,7 +196,10 @@ export function SpdDungeonEmbed({
         </div>
         <div className="spd-embed__status">
           {iframeReady ? (
-            <span className="spd-embed__live">● LIVE</span>
+            <>
+              <span className="spd-embed__power">PWR {buildInitPayload()?.power.combatPower ?? '—'}</span>
+              <span className="spd-embed__live">● LIVE</span>
+            </>
           ) : (
             <span className="spd-embed__loading">Loading dungeon…</span>
           )}

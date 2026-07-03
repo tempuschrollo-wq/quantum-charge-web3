@@ -6,6 +6,7 @@ import { PixelButton } from '@/components/ui/PixelButton';
 import { PixelPanel } from '@/components/ui/PixelPanel';
 import { usePlayerStore } from '@/stores/playerStore';
 import { formatRewardRange } from '@/utils/dungeon';
+import { computeCombatPower } from '@/utils/combat';
 import { DUNGEON_MOBS_REQUIRED } from '@/types/potion';
 
 interface DungeonListProps {
@@ -28,6 +29,8 @@ export function DungeonList({
   onStart,
 }: DungeonListProps) {
   const player = usePlayerStore((s) => s.player);
+  const gears = usePlayerStore((s) => s.gears);
+  const combatPower = computeCombatPower(player, gears);
   const [startingLevel, setStartingLevel] = useState<number | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -52,8 +55,8 @@ export function DungeonList({
   return (
     <PixelPanel title="Dungeon Gate">
       <p className="text-[7px] text-dungeon-muted mb-2">
-        {DUNGEON_MOBS_REQUIRED} mobs • 5 min max • {DUNGEON_ENERGY_COST} ⚡ entry • Gear Lv.
-        {playerMinGear}
+        {DUNGEON_MOBS_REQUIRED} mobs • 5 min max • {DUNGEON_ENERGY_COST} ⚡ entry · Gear Lv.
+        {playerMinGear} · Power <strong className="text-dungeon-accent">{combatPower}</strong>
       </p>
 
       <div className="space-y-3">

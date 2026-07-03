@@ -2022,6 +2022,12 @@
   text-align: left;
 }
 
+.gear-loadout .inventory-panel {
+  margin-top: var(--qc-space-2);
+  border-top: 1px solid var(--qc-border-subtle);
+  padding-top: var(--qc-space-3);
+}
+
 .gear-loadout__slot-label {
   margin: 0;
   font-size: 0.8125rem !important;
@@ -2157,6 +2163,10 @@
 
 .hero-shop-page--fit .qc-page__header {
   margin-bottom: 0 !important;
+}
+
+.hero-shop-page .battle-pass-panel {
+  margin-bottom: var(--qc-space-3);
 }
 
 .hero-shop-page--fit .qc-page__subtitle {

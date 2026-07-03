@@ -3,6 +3,7 @@ import type { GearSlot } from '@/types';
 import { Panel } from '@/components/ui/Panel';
 import { GearSlotCard } from '@/components/gear/GearSlotCard';
 import { GearUpgradePanel } from '@/components/gear/GearUpgradePanel';
+import { InventoryPanel } from '@/components/inventory/InventoryPanel';
 import { getGearSlotLabel } from '@/utils/gear';
 import { usePlayerStore } from '@/stores/playerStore';
 
@@ -42,6 +43,14 @@ export function GearLoadoutPanel() {
       </div>
 
       <GearUpgradePanel variant="embedded" initialSlot={selectedSlot} />
+
+      <InventoryPanel
+        healthPotion={player.healthPotion ?? 0}
+        manaPotion={player.manaPotion ?? 0}
+        gold={player.gold ?? 0}
+        qucBalance={player.qucBalance ?? 0}
+        gears={gears}
+      />
     </Panel>
   );
 }

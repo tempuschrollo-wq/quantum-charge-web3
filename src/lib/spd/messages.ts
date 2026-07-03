@@ -23,6 +23,7 @@ export interface SpdPowerPayload {
   hpBonus: number;
   strBonus: number;
   defBonus: number;
+  combatPower?: number;
 }
 
 export interface SpdInitPayload {

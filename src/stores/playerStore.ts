@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { ActiveArchetypeId } from '@/types/archetype';
 import type { Player, PlayerGears } from '@/types';
+import type { HeroSkin } from '@/lib/characters/heroSkins';
 import { buildGearsFromDb, createDefaultGears, createGearItem } from '@/utils/gear';
 import { computePlayerBaseStats } from '@/utils/archetype';
 import { resolvePlayerLevelExp } from '@/utils/playerLevel';
@@ -30,6 +31,7 @@ interface PlayerState {
   applyPlayerUpdate: (partial: Partial<Player>) => void;
   applyGearSlotUpdate: (slot: keyof PlayerGears, level: number) => void;
   applyArchetypeChange: (archetype: ActiveArchetypeId, burnAmount: number) => void;
+  applyHeroEquip: (skin: HeroSkin) => void;
   applyGearUpgrade: (slot: keyof PlayerGears, newLevel: number, burnAmount: number, qucBalance: number) => void;
   applyDungeonClear: (payload: {
     gold: number;
@@ -184,6 +186,27 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       },
       globalBurnTotal: globalBurnTotal + burnAmount,
       gears: buildGearsFromDb(rows, archetype),
+    });
+  },
+
+  applyHeroEquip: (skin) => {
+    const { player, gears } = get();
+    if (!player) return;
+
+    const rows = (['weapon', 'helmet', 'armor', 'boots'] as const).map((s) => ({
+      slot: s,
+      gear_level: gears[s].level,
+    }));
+
+    set({
+      player: {
+        ...player,
+        archetype: skin.archetype,
+        gender: skin.gender,
+        heroSkinId: skin.id,
+        baseStats: computePlayerBaseStats(skin.archetype, player.level, skin.id),
+      },
+      gears: buildGearsFromDb(rows, skin.archetype),
     });
   },
 

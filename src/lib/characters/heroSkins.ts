@@ -221,7 +221,7 @@ export function hasPremiumUnlock(ownedSkinIds: string[] | null | undefined): boo
   return Boolean(ownedSkinIds && ownedSkinIds.length > 0);
 }
 
-/** Best owned premium skin for archetype + gender, if any */
+/** Best owned premium skin for archetype (any gender) */
 export function getOwnedSkinForCombo(
   ownedSkinIds: string[],
   archetype: ActiveArchetypeId,
@@ -234,7 +234,12 @@ export function getOwnedSkinForCombo(
       s.archetype === archetype &&
       s.gender === gender,
   );
-  return owned?.id ?? null;
+  if (owned) return owned.id;
+
+  const anyGender = HERO_SKINS.find(
+    (s) => s.tier === 'premium' && ownedSkinIds.includes(s.id) && s.archetype === archetype,
+  );
+  return anyGender?.id ?? null;
 }
 
 export function resolveSkinForArchetype(
