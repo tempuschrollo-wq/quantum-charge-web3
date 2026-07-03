@@ -6,7 +6,7 @@ import { useArchetype } from '@/hooks/useArchetype';
 import { getActiveArchetypes, getArchetype } from '@/utils/archetype';
 
 export function ArchetypePanel() {
-  const { player, changeArchetype, canChangeArchetype, changeCost, premiumUnlocked, isProcessing } =
+  const { player, changeArchetype, changeCost, premiumUnlocked, isProcessing } =
     useArchetype();
   const [selected, setSelected] = useState<ActiveArchetypeId | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -63,7 +63,7 @@ export function ArchetypePanel() {
             <Button
               variant="default"
               className="archetype-panel__change-btn"
-              disabled={!canChangeArchetype && !premiumUnlocked}
+              disabled={isProcessing}
               onClick={() => setShowChange(true)}
             >
               Change archetype
@@ -89,7 +89,15 @@ export function ArchetypePanel() {
                   : `Burn ${changeCost.qucAmount} $QUC (~$${changeCost.usdEstimate})`}
               </p>
               <div className="archetype-panel__actions">
-                <Button variant="primary" disabled={!selected || isProcessing} onClick={handleChange}>
+                <Button
+                  variant="primary"
+                  disabled={
+                    !selected ||
+                    isProcessing ||
+                    (!premiumUnlocked && (player?.qucBalance ?? 0) < changeCost.qucAmount)
+                  }
+                  onClick={handleChange}
+                >
                   Confirm
                 </Button>
                 <Button

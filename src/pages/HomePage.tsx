@@ -3,6 +3,7 @@ import { InventoryPanel } from '@/components/inventory/InventoryPanel';
 import { CharacterHeroCard } from '@/components/character/CharacterHeroCard';
 import { GearLoadoutPanel } from '@/components/character/GearLoadoutPanel';
 import { ArchetypePanel } from '@/components/archetype/ArchetypePanel';
+import { UnlockedHeroPicker } from '@/components/character/UnlockedHeroPicker';
 import { usePlayerStore } from '@/stores/playerStore';
 import { getArchetype } from '@/utils/archetype';
 import { getAverageGearLevel } from '@/utils/gear';
@@ -25,6 +26,7 @@ export function HomePage() {
           <GearLoadoutPanel />
         </div>
         <aside className="character-page__aside">
+          <UnlockedHeroPicker />
           <InventoryPanel
             healthPotion={player?.healthPotion ?? 0}
             manaPotion={player?.manaPotion ?? 0}

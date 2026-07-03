@@ -37,7 +37,8 @@ export function useArchetype() {
 
   const { qucUsdPrice } = useQucPrice();
   const changeCost = getArchetypeChangeCost(qucUsdPrice);
-  const premiumUnlocked = hasPremiumUnlock(player?.ownedPremiumSkins);
+  const premiumUnlocked =
+    hasPremiumUnlock(player?.ownedPremiumSkins) || Boolean(player?.battlePassOwned);
 
   const selectArchetype = useCallback(
     async (archetype: ActiveArchetypeId): Promise<{ success: boolean; message: string }> => {

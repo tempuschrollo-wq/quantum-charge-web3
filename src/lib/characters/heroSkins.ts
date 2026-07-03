@@ -1,6 +1,8 @@
 import type { ActiveArchetypeId } from '@/types/archetype';
 import type { ArchetypeStats } from '@/types/archetype';
 import type { CharacterGender } from '@/types/character';
+import type { Player } from '@/types';
+import { BATTLE_PASS_HERO_ID } from '@/lib/battlePass/config';
 import { PREMIUM_HERO_USDC } from '@/lib/solana/config';
 
 export type HeroSkinTier = 'base' | 'premium';
@@ -204,6 +206,15 @@ export function getAllPremiumSkinIds(): string[] {
 
 export function getBattlePassHero(): HeroSkin | undefined {
   return HERO_SKINS.find((s) => s.source === 'battle_pass');
+}
+
+/** Premium heroes the player can select (owned + battle pass Julio) */
+export function getSelectableUnlockedHeroes(player: Player | null): HeroSkin[] {
+  if (!player) return [];
+  const owned = new Set(player.ownedPremiumSkins ?? []);
+  if (player.battlePassOwned) owned.add(BATTLE_PASS_HERO_ID);
+
+  return HERO_SKINS.filter((s) => s.tier === 'premium' && owned.has(s.id));
 }
 
 export function hasPremiumUnlock(ownedSkinIds: string[] | null | undefined): boolean {

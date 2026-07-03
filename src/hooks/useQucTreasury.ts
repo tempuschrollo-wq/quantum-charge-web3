@@ -11,6 +11,7 @@ import { usePlayerStore } from '@/stores/playerStore';
 import { useQucPrice } from '@/hooks/useQucPrice';
 import { formatQuc } from '@/utils/gear';
 import { getMinWithdrawQuc } from '@/utils/upgrade';
+import { formatSolanaRpcError } from '@/lib/solana/rpcErrors';
 
 export function useQucTreasury() {
   const { connection } = useConnection();
@@ -76,7 +77,7 @@ export function useQucTreasury() {
         setMessage(msg);
         return { success: true, message: msg };
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Deposit failed.';
+        const msg = formatSolanaRpcError(err);
         setMessage(msg);
         return { success: false, message: msg };
       } finally {
@@ -121,7 +122,7 @@ export function useQucTreasury() {
         setMessage(result.data.message);
         return { success: true, message: result.data.message };
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Withdraw failed.';
+        const msg = formatSolanaRpcError(err);
         setMessage(msg);
         return { success: false, message: msg };
       } finally {

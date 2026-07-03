@@ -24,7 +24,7 @@ export function applyPromoPlayerPerks(player: Player, tier: PromoTier): Player {
 }
 
 export function applyPromoGears(
-  gears: PlayerGears,
+  _gears: PlayerGears,
   archetype: ActiveArchetypeId | null | undefined,
   tier: PromoTier,
 ): PlayerGears {

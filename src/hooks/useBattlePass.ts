@@ -6,9 +6,10 @@ import {
   BATTLE_PASS_ENERGY_BONUS,
   BATTLE_PASS_USD,
 } from '@/lib/battlePass/config';
+import { BATTLE_PASS_HERO_ID } from '@/lib/battlePass/config';
 import { getBattlePassHero } from '@/lib/characters/heroSkins';
 import { isMerchantWalletConfigured, isPaymentsLive } from '@/lib/solana/config';
-import { isSupabaseConfigured } from '@/lib/supabase';
+import { formatSolanaRpcError } from '@/lib/solana/rpcErrors';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { usePlayerStore } from '@/stores/playerStore';
 import { BASE_MAX_ENERGY } from '@/types/energy';
@@ -24,7 +25,9 @@ export function useBattlePass() {
   const applyBattlePass = usePlayerStore((s) => s.applyBattlePass);
 
   const hero = getBattlePassHero();
-  const owned = Boolean(player?.battlePassOwned);
+  const owned =
+    Boolean(player?.battlePassOwned) ||
+    (player?.ownedPremiumSkins ?? []).includes(BATTLE_PASS_HERO_ID);
   const paymentsLive = isPaymentsLive();
   const walletReady = Boolean(publicKey && sendTransaction);
   const canPurchase = owned || isOfflineMode || !isSupabaseConfigured || (paymentsLive && walletReady);
@@ -99,7 +102,7 @@ export function useBattlePass() {
       setMessage(msg);
       return { success: true, message: msg };
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Purchase failed.';
+      const msg = formatSolanaRpcError(err);
       setMessage(msg);
       return { success: false, message: msg };
     } finally {

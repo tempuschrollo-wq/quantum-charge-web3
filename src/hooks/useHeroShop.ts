@@ -1,13 +1,16 @@
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { useCallback, useState } from 'react';
-import { fetchPlayerById, purchaseHeroSkin } from '@/lib/api';
+import { fetchPlayerById, purchaseHeroSkin, equipHeroSkin } from '@/lib/api';
+import { changeArchetypeInDb } from '@/lib/api/burn';
 import {
   getAllPremiumHeroes,
   getHeroSkin,
+  hasPremiumUnlock,
   isPremiumSkin,
   type HeroSkin,
 } from '@/lib/characters/heroSkins';
 import { isMerchantWalletConfigured, isPaymentsLive } from '@/lib/solana/config';
+import { formatSolanaRpcError } from '@/lib/solana/rpcErrors';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { usePlayerStore } from '@/stores/playerStore';
 import { computePlayerBaseStats } from '@/utils/archetype';
@@ -35,6 +38,7 @@ export function useHeroShop() {
   const isOfflineMode = usePlayerStore((s) => s.isOfflineMode);
   const applyPlayerUpdate = usePlayerStore((s) => s.applyPlayerUpdate);
   const addOwnedPremiumSkin = usePlayerStore((s) => s.addOwnedPremiumSkin);
+  const applyArchetypeChange = usePlayerStore((s) => s.applyArchetypeChange);
 
   const availableSkins: HeroSkin[] = getAllPremiumHeroes();
 
@@ -50,11 +54,38 @@ export function useHeroShop() {
       if (!skin) return { success: false, message: 'Invalid hero.' };
 
       const owned = player.ownedPremiumSkins ?? [];
-      if (owned.includes(skinId)) {
-        applyPlayerUpdate(buildEquipUpdate(player, skin));
-        const msg = `${skin.name} equipped!`;
-        setMessage(msg);
-        return { success: true, message: msg };
+      const premiumUnlocked = hasPremiumUnlock(owned) || player.battlePassOwned;
+
+      if (owned.includes(skinId) || (skinId === 'julio' && player.battlePassOwned)) {
+        setIsProcessing(true);
+        setMessage(null);
+        try {
+          if (skin.archetype !== player.archetype) {
+            if (!premiumUnlocked) {
+              return { success: false, message: 'Need a premium hero to swap class for free.' };
+            }
+            if (!isOfflineMode && isSupabaseConfigured) {
+              const archResult = await changeArchetypeInDb(player.id, skin.archetype, 0);
+              if (!archResult.success) return archResult;
+              applyArchetypeChange(skin.archetype, 0);
+            } else {
+              applyArchetypeChange(skin.archetype, 0);
+            }
+          }
+
+          if (!isOfflineMode && isSupabaseConfigured) {
+            const equipResult = await equipHeroSkin(player.id, skin.id);
+            if (!equipResult.success) return equipResult;
+          }
+
+          const current = usePlayerStore.getState().player ?? player;
+          applyPlayerUpdate(buildEquipUpdate(current, skin));
+          const msg = `${skin.name} equipped!`;
+          setMessage(msg);
+          return { success: true, message: msg };
+        } finally {
+          setIsProcessing(false);
+        }
       }
 
       if (equippedSkinId === skinId) {
@@ -101,7 +132,7 @@ export function useHeroShop() {
             });
             payment = { txSignature, payerWallet: publicKey.toBase58() };
           } catch (err) {
-            const msg = err instanceof Error ? err.message : 'USDC payment failed.';
+            const msg = formatSolanaRpcError(err);
             return { success: false, message: msg };
           }
         }
@@ -148,6 +179,7 @@ export function useHeroShop() {
       sendTransaction,
       applyPlayerUpdate,
       addOwnedPremiumSkin,
+      applyArchetypeChange,
     ],
   );
 

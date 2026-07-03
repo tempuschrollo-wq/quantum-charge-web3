@@ -1,4 +1,5 @@
 import { PublicKey } from '@solana/web3.js';
+import { clusterApiUrl } from '@solana/web3.js';
 
 export const USDC_DECIMALS = 6;
 
@@ -15,6 +16,18 @@ const DEFAULT_QUC_MINT_MAINNET = '4ba5BSyeqrE7fyaw7BNKVJnLzWyc35BzHxCdmRPipump';
 
 export function getSolanaNetwork(): string {
   return import.meta.env.VITE_SOLANA_NETWORK ?? 'devnet';
+}
+
+/** Custom RPC required for production — public mainnet endpoint returns 403 */
+export function getSolanaRpcEndpoint(): string {
+  const custom = import.meta.env.VITE_SOLANA_RPC_URL?.trim();
+  if (custom) return custom;
+
+  const network = getSolanaNetwork();
+  if (network === 'mainnet-beta') {
+    return 'https://rpc.ankr.com/solana';
+  }
+  return clusterApiUrl(network as 'devnet' | 'mainnet-beta' | 'testnet');
 }
 
 export function getUsdcMint(): PublicKey {

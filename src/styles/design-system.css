@@ -1907,6 +1907,68 @@
   gap: var(--qc-space-3);
 }
 
+.unlocked-hero-picker__lead {
+  margin: 0 0 var(--qc-space-2);
+  font-size: 0.8125rem;
+  color: var(--qc-text-secondary);
+}
+
+.unlocked-hero-picker__empty {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--qc-text-secondary);
+}
+
+.unlocked-hero-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: var(--qc-space-2);
+}
+
+.unlocked-hero-picker__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qc-space-2);
+  padding: var(--qc-space-2);
+  border: 1px solid var(--qc-border-subtle);
+  border-radius: var(--qc-radius-sm);
+  background: var(--qc-surface-raised);
+}
+
+.unlocked-hero-picker__card--active {
+  border-color: var(--qc-accent);
+  box-shadow: 0 0 0 1px var(--qc-accent);
+}
+
+.unlocked-hero-picker__meta {
+  text-align: center;
+}
+
+.unlocked-hero-picker__name {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.unlocked-hero-picker__class {
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  color: var(--qc-text-secondary);
+}
+
+.unlocked-hero-picker__btn {
+  width: 100%;
+}
+
+.unlocked-hero-picker__feedback {
+  margin: var(--qc-space-2) 0 0;
+  font-size: 0.8125rem;
+}
+
+.unlocked-hero-picker__feedback--ok {
+  color: var(--qc-success);
+}
+
 .character-hero {
   gap: var(--qc-space-4) !important;
   padding: var(--qc-space-4) !important;

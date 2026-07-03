@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL: string;
   readonly VITE_SUPABASE_ANON_KEY: string;
   readonly VITE_SOLANA_NETWORK: string;
+  /** Dedicated Solana JSON-RPC (Helius, Ankr, etc.) — avoids 403 on public endpoint */
+  readonly VITE_SOLANA_RPC_URL?: string;
   readonly VITE_MERCHANT_WALLET_ADDRESS?: string;
   readonly VITE_GAME_TREASURY_WALLET?: string;
   readonly VITE_QUC_MINT?: string;

@@ -9,6 +9,7 @@ export {
   updatePlayerAppearance,
   updatePlayerUsername,
   purchaseHeroSkin,
+  equipHeroSkin,
   applyMonsterFieldKill,
 } from './player';
 export type { PlayerAppearance, CreatePlayerInput, ApiResult } from './player';

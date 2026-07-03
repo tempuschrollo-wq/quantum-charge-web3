@@ -351,6 +351,27 @@ export async function updatePlayerAppearance(
   return { success: true, data: undefined };
 }
 
+/** Equip an already-unlocked hero skin (persists hero_skin + optional archetype swap) */
+export async function equipHeroSkin(
+  playerId: string,
+  heroSkinId: string,
+): Promise<ApiResult<void>> {
+  if (!isSupabaseConfigured) {
+    return { success: false, message: 'Supabase is not configured.' };
+  }
+
+  const { error } = await supabase
+    .from('players')
+    .update({ hero_skin: heroSkinId })
+    .eq('id', playerId);
+
+  if (error) {
+    return { success: false, message: mapSupabaseError(error) };
+  }
+
+  return { success: true, data: undefined };
+}
+
 /** Persist Monster Fields kill rewards (gold, EXP, level, lifetime kills) */
 export async function applyMonsterFieldKill(
   playerId: string,
