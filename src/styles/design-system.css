@@ -678,6 +678,17 @@
   line-height: 1.45 !important;
 }
 
+.hero-shop-card__hint {
+  margin: 0 0 var(--qc-space-2);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--qc-accent);
+}
+
+.hero-shop-page__balance--warn {
+  color: #f0a060;
+}
+
 /* ─── Merchant / monster / wallet ───────────────────────────────────────────── */
 .merchant-page__layout {
   display: grid;
