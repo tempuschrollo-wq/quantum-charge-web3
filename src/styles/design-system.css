@@ -977,6 +977,146 @@
   margin: 0;
 }
 
+/* ─── QUC deposit tutorial ───────────────────────────────────────────────── */
+.quc-tutorial__header {
+  margin-bottom: var(--qc-space-6);
+}
+
+.quc-tutorial__eyebrow {
+  margin: 0 0 var(--qc-space-2);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--qc-accent);
+}
+
+.quc-tutorial__title {
+  margin: 0 0 var(--qc-space-3);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--qc-text-primary);
+}
+
+.quc-tutorial__lead {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--qc-text-secondary);
+  max-width: 42rem;
+}
+
+.quc-tutorial__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--qc-space-8);
+}
+
+.quc-tutorial__step-head {
+  margin-bottom: var(--qc-space-4);
+}
+
+.quc-tutorial__step-num {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--qc-accent);
+  margin-bottom: var(--qc-space-2);
+}
+
+.quc-tutorial__step-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--qc-text-primary);
+}
+
+.quc-tutorial__figure {
+  margin: 0 0 var(--qc-space-4);
+  border-radius: var(--qc-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--qc-border);
+  background: var(--qc-surface-1);
+}
+
+.quc-tutorial__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.quc-tutorial__step-body p {
+  margin: 0 0 var(--qc-space-3);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--qc-text-secondary);
+}
+
+.quc-tutorial__step-body a {
+  color: var(--qc-accent);
+  font-weight: 500;
+}
+
+.quc-tutorial__wallet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.quc-tutorial__wallet code {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  word-break: break-all;
+}
+
+.quc-tutorial__copy {
+  font-size: 0.75rem;
+  color: var(--qc-accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.quc-tutorial__faq {
+  margin-top: var(--qc-space-8);
+  padding-top: var(--qc-space-6);
+  border-top: 1px solid var(--qc-border);
+}
+
+.quc-tutorial__faq-title {
+  margin: 0 0 var(--qc-space-4);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.quc-tutorial__faq-list {
+  margin: 0;
+}
+
+.quc-tutorial__faq-item {
+  margin-bottom: var(--qc-space-4);
+}
+
+.quc-tutorial__faq-item dt {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--qc-text-primary);
+  margin-bottom: var(--qc-space-1);
+}
+
+.quc-tutorial__faq-item dd {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--qc-text-muted);
+}
+
 .wallet-field {
   display: flex;
   flex-direction: column;

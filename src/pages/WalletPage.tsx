@@ -3,17 +3,13 @@ import { PageLayout } from '@/components/ui/PageLayout';
 import { Panel } from '@/components/ui/Panel';
 import { Button } from '@/components/ui/Button';
 import { BattlePassPanel } from '@/components/wallet/BattlePassPanel';
+import { QucDepositTutorial } from '@/components/wallet/QucDepositTutorial';
 import { useQucOnchainBalance } from '@/hooks/useQucOnchainBalance';
 import { useQucPrice } from '@/hooks/useQucPrice';
 import { useQucTreasury } from '@/hooks/useQucTreasury';
-import { getQucPumpFunUrl } from '@/lib/solana/config';
 import { usePlayerStore } from '@/stores/playerStore';
 import { formatQuc } from '@/utils/gear';
 import { MIN_WITHDRAW_USD } from '@/utils/upgrade';
-
-function shortenAddress(address: string): string {
-  return `${address.slice(0, 4)}…${address.slice(-4)}`;
-}
 
 export function WalletPage() {
   const player = usePlayerStore((s) => s.player);
@@ -43,7 +39,6 @@ export function WalletPage() {
   const priceLabel = priceLoading
     ? '…'
     : `$${qucUsdPrice < 0.0001 ? qucUsdPrice.toExponential(2) : qucUsdPrice.toFixed(6)}`;
-  const pumpFunUrl = getQucPumpFunUrl();
   const onchainReady = Math.floor(onchainQucBalance) > 0;
 
   const handleDeposit = async () => {
@@ -194,37 +189,12 @@ export function WalletPage() {
         </Panel>
       </div>
 
-      <Panel title="Pump.fun → Phantom → Game" className="wallet-pump-guide">
-        <ol className="wallet-pump-guide__steps">
-          <li>
-            Open{' '}
-            <a href={pumpFunUrl} target="_blank" rel="noopener noreferrer">
-              $QUC on Pump.fun
-            </a>{' '}
-            and send / withdraw tokens to your Phantom address (not the Pump.fun custodial wallet).
-          </li>
-          <li>
-            Connect the <strong>same Phantom wallet</strong> you used to create your character.
-            {walletAddress && (
-              <>
-                {' '}
-                Your address: <code className="wallet-pump-guide__addr">{shortenAddress(walletAddress)}</code>
-                <button type="button" className="wallet-pump-guide__copy" onClick={copyWallet}>
-                  {copied ? 'Copied!' : 'Copy'}
-                </button>
-              </>
-            )}
-          </li>
-          <li>
-            Check <strong>Phantom wallet $QUC</strong> above — if it shows 0, tokens are still on
-            Pump.fun and need to be transferred out first.
-          </li>
-          <li>Tap <strong>Deposit $QUC</strong> (or Deposit all) to credit in-game balance.</li>
-        </ol>
-        <p className="wallet-balance__hint wallet-pump-guide__note">
-          The game cannot read your Pump.fun internal balance automatically. Only $QUC in the
-          connected Phantom wallet can be deposited.
-        </p>
+      <Panel title="Player guide" className="wallet-tutorial-panel">
+        <QucDepositTutorial
+          walletAddress={walletAddress}
+          onCopyWallet={copyWallet}
+          copied={copied}
+        />
       </Panel>
 
       <BattlePassPanel />
