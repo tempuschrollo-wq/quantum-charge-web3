@@ -2,9 +2,10 @@ import type { Player } from '@/types';
 import type { PlayerGears } from '@/types';
 import { fetchPlayerById, fetchPlayerGears } from '@/lib/api';
 import { syncPromoWalletInDb } from '@/lib/api/promo';
+import type { PromoTier } from '@/lib/promo/config';
+import { getPromoTier } from '@/lib/promo/config';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { applyPromoGears, applyPromoPlayerPerks } from '@/lib/promo/applyPerks';
-import { isPromoWallet } from '@/lib/promo/config';
 
 /** Apply ad/promo perks from env list and/or promo_wallets table in Supabase */
 export async function resolvePromoPlayerState(
@@ -13,14 +14,16 @@ export async function resolvePromoPlayerState(
   gears: PlayerGears,
   personalBurn: number,
 ): Promise<{ player: Player; gears: PlayerGears; isPromo: boolean }> {
-  let promoActive = isPromoWallet(walletAddress);
+  let tier: PromoTier | null = getPromoTier(walletAddress);
 
   if (isSupabaseConfigured) {
     const sync = await syncPromoWalletInDb(player.id);
-    if (sync.isPromo) promoActive = true;
+    if (sync.isPromo) {
+      tier = sync.tier ?? tier ?? 'full';
+    }
   }
 
-  if (!promoActive) {
+  if (!tier) {
     return { player, gears, isPromo: false };
   }
 
@@ -37,8 +40,8 @@ export async function resolvePromoPlayerState(
   }
 
   return {
-    player: applyPromoPlayerPerks(nextPlayer),
-    gears: applyPromoGears(nextGears, nextPlayer.archetype),
+    player: applyPromoPlayerPerks(nextPlayer, tier),
+    gears: applyPromoGears(nextGears, nextPlayer.archetype, tier),
     isPromo: true,
   };
 }

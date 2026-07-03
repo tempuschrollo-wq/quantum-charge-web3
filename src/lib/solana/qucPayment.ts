@@ -31,6 +31,21 @@ export async function fetchQucBalance(
   if (!isQucOnchainLive()) return 0;
 
   const mint = getQucMint();
+  try {
+    const accounts = await connection.getParsedTokenAccountsByOwner(owner, { mint });
+    let total = 0;
+    for (const { account } of accounts.value) {
+      const parsed = account.data as {
+        parsed?: { info?: { tokenAmount?: { uiAmount?: number | null } } };
+      };
+      const ui = parsed.parsed?.info?.tokenAmount?.uiAmount;
+      if (typeof ui === 'number' && ui > 0) total += ui;
+    }
+    if (total > 0) return total;
+  } catch {
+    // fall through to ATA lookup
+  }
+
   const ata = getAssociatedTokenAddressSync(mint, owner, false, TOKEN_2022_PROGRAM_ID);
   const account = await connection.getTokenAccountBalance(ata).catch(() => null);
   if (!account) return 0;

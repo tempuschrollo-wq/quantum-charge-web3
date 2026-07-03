@@ -76,3 +76,11 @@ export function isPaymentsLive(): boolean {
 export function isQucOnchainLive(): boolean {
   return isTreasuryConfigured();
 }
+
+export function getQucPumpFunUrl(): string {
+  try {
+    return `https://pump.fun/coin/${getQucMint().toBase58()}`;
+  } catch {
+    return 'https://pump.fun';
+  }
+}

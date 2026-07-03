@@ -936,6 +936,47 @@
   gap: var(--qc-space-4);
 }
 
+.wallet-actions__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qc-space-3);
+}
+
+.wallet-pump-guide__steps {
+  margin: 0 0 var(--qc-space-4);
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--qc-text-secondary);
+}
+
+.wallet-pump-guide__steps li + li {
+  margin-top: var(--qc-space-3);
+}
+
+.wallet-pump-guide__steps a {
+  color: var(--qc-accent);
+}
+
+.wallet-pump-guide__addr {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.wallet-pump-guide__copy {
+  margin-left: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--qc-accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.wallet-pump-guide__note {
+  margin: 0;
+}
+
 .wallet-field {
   display: flex;
   flex-direction: column;

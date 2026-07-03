@@ -36,6 +36,7 @@ Tips: rename tab sebelum Run, misalnya `004 dungeon sessions`.
 | 17 | `016_onchain_quc.sql` | USDC battle pass, QUC deposit/withdraw ledger |
 | 18 | `017_player_progress_sync.sql` | Monster Fields persist, normalize level/exp |
 | 19 | `018_promo_wallets.sql` | Promo/ad wallets — battle pass + gear Lv10 |
+| 20 | `019_promo_wallet_tiers.sql` | Promo tiers full/starter + seed ad wallets |
 
 ### Cara run (sama setiap langkah)
 
@@ -178,6 +179,14 @@ INSERT INTO promo_wallets (wallet_address, note)
 VALUES ('PhantomWalletAddressHere', 'TikTok ad demo')
 ON CONFLICT (wallet_address) DO NOTHING;
 ```
+
+### Setelah 019
+
+```sql
+SELECT wallet_address, tier, note FROM promo_wallets ORDER BY tier, wallet_address;
+```
+
+Harus 3 baris (2× `full`, 1× `starter`).
 
 ---
 

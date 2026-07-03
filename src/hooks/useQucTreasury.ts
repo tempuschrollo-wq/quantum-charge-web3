@@ -131,8 +131,23 @@ export function useQucTreasury() {
     [player, qucUsdPrice, isOfflineMode, applyPlayerUpdate],
   );
 
+  const depositAll = useCallback(
+    async (onchainBalance: number) => {
+      const amount = Math.floor(onchainBalance);
+      if (amount <= 0) {
+        return {
+          success: false,
+          message: 'No $QUC in your Phantom wallet. Transfer from Pump.fun first (see guide below).',
+        };
+      }
+      return deposit(amount);
+    },
+    [deposit],
+  );
+
   return {
     deposit,
+    depositAll,
     withdraw,
     isDepositing,
     isWithdrawing,
