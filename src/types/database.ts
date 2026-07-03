@@ -340,6 +340,14 @@ export interface Database {
         Args: { p_player_id: string };
         Returns: Json;
       };
+      enroll_leaderboard: {
+        Args: { p_player_id: string };
+        Returns: Json;
+      };
+      get_leaderboard_standings: {
+        Args: { p_player_id?: string | null };
+        Returns: Json;
+      };
       player_max_energy: {
         Args: { p_player_id: string };
         Returns: number;

@@ -30,4 +30,6 @@ export {
 export type { SpdRunEndInput } from './dungeon';
 export { syncPromoWalletInDb } from './promo';
 export type { PromoSyncResult } from './promo';
+export { fetchLeaderboardStandings, enrollInLeaderboard } from './leaderboard';
+export type { LeaderboardStandings, LeaderboardRow } from './leaderboard';
 export { fetchPlayerPotions, buyPotionPackInDb } from './potion';

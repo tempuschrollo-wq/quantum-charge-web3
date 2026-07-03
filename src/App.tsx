@@ -9,8 +9,9 @@ import { HeroShopPage } from '@/pages/HeroShopPage';
 import { HomePage } from '@/pages/HomePage';
 import { MerchantPage } from '@/pages/MerchantPage';
 import { WalletPage } from '@/pages/WalletPage';
+import { LeaderboardPage } from '@/pages/LeaderboardPage';
 
-function renderPage(page: NavPage) {
+function renderPage(page: NavPage, onNavigate: (page: NavPage) => void) {
   switch (page) {
     case 'home':
       return <HomePage />;
@@ -18,6 +19,8 @@ function renderPage(page: NavPage) {
       return <HeroShopPage />;
     case 'dungeon':
       return <DungeonPage />;
+    case 'leaderboard':
+      return <LeaderboardPage onGoHeroGallery={() => onNavigate('heroes')} />;
     case 'monster':
       return <MonsterPage />;
     case 'merchant':
@@ -48,7 +51,7 @@ export function App() {
         isLoading={showSessionLoading}
         isOfflineMode={isOfflineMode}
       >
-        {renderPage(currentPage)}
+        {renderPage(currentPage, setCurrentPage)}
       </GameShell>
 
       {showSessionLoading && (

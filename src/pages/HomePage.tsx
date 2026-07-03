@@ -19,6 +19,10 @@ export function HomePage() {
 
   return (
     <PageLayout title={player?.username ?? 'Character'} subtitle={subtitle} className="character-page">
+      <div className="character-page__top">
+        <ArchetypePanel />
+      </div>
+
       <div className="qc-page__grid qc-page__grid--2 character-page__body">
         <div className="character-page__main">
           <CharacterHeroCard />
@@ -26,7 +30,6 @@ export function HomePage() {
         </div>
         <aside className="character-page__aside">
           <UnlockedHeroPicker />
-          <ArchetypePanel />
         </aside>
       </div>
     </PageLayout>

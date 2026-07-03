@@ -10,6 +10,7 @@ import { BATTLE_PASS_HERO_ID } from '@/lib/battlePass/config';
 import { getBattlePassHero } from '@/lib/characters/heroSkins';
 import { isMerchantWalletConfigured, isPaymentsLive } from '@/lib/solana/config';
 import { formatSolanaRpcError } from '@/lib/solana/rpcErrors';
+import { enrollInLeaderboard } from '@/lib/api/leaderboard';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { usePlayerStore } from '@/stores/playerStore';
 import { BASE_MAX_ENERGY } from '@/types/energy';
@@ -97,6 +98,8 @@ export function useBattlePass() {
           ],
         });
       }
+
+      await enrollInLeaderboard(player.id).catch(() => undefined);
 
       const msg = `Battle pass unlocked! ${BATTLE_PASS_USD} USDC paid to shop wallet.`;
       setMessage(msg);

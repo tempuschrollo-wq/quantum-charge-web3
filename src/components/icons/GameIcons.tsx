@@ -1,7 +1,25 @@
-/** Inline pixel-style icons — replace spritePath in manifest when you have final art */
-
 import type { ReactNode } from 'react';
+import { GAME_ICON } from '@/lib/assets/gameAssets';
+
 type IconProps = { className?: string; size?: number };
+
+function PngIcon({
+  src,
+  className = '',
+  size = 20,
+}: IconProps & { src: string }) {
+  return (
+    <img
+      src={src}
+      width={size}
+      height={size}
+      className={`game-png-icon ${className}`.trim()}
+      alt=""
+      aria-hidden
+      draggable={false}
+    />
+  );
+}
 
 function IconBox({ className = '', size = 20, children }: IconProps & { children: ReactNode }) {
   return (
@@ -19,31 +37,19 @@ function IconBox({ className = '', size = 20, children }: IconProps & { children
 }
 
 export function GoldIcon({ className, size = 20 }: IconProps) {
-  return (
-    <IconBox className={className} size={size}>
-      <rect x="2" y="2" width="12" height="12" fill="#c9a227" />
-      <rect x="4" y="4" width="8" height="8" fill="#f4c542" />
-      <rect x="6" y="6" width="4" height="4" fill="#ffe08a" />
-    </IconBox>
-  );
+  return <PngIcon src={GAME_ICON.gold} className={className} size={size} />;
 }
 
 export function QucIcon({ className, size = 20 }: IconProps) {
-  return (
-    <IconBox className={className} size={size}>
-      <rect x="1" y="1" width="14" height="14" fill="#0d4f4a" />
-      <rect x="3" y="3" width="10" height="10" fill="#5eead4" />
-      <rect x="5" y="5" width="6" height="6" fill="#99f6e4" />
-    </IconBox>
-  );
+  return <PngIcon src={GAME_ICON.quc} className={className} size={size} />;
 }
 
 export function EnergyIcon({ className, size = 20 }: IconProps) {
-  return (
-    <IconBox className={className} size={size}>
-      <polygon points="9,1 4,9 7,9 6,15 12,7 9,7" fill="#fbbf24" />
-    </IconBox>
-  );
+  return <PngIcon src={GAME_ICON.energy} className={className} size={size} />;
+}
+
+export function TokenBurnIcon({ className, size = 20 }: IconProps) {
+  return <PngIcon src={GAME_ICON.tokenBurn} className={className} size={size} />;
 }
 
 export function HealthPotionIcon({ className, size = 20 }: IconProps) {

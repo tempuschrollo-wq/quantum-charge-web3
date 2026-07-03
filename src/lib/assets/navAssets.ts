@@ -6,6 +6,7 @@ export const NAV_ICON = {
   heroes: '/hero-gallery.png',
   wallet: '/wallet.png',
   dungeon: '/dungeons.png',
+  leaderboard: '/leaderboard.png',
   monster: '/monster-fields.png',
   merchant: '/merchant.png',
 } as const;

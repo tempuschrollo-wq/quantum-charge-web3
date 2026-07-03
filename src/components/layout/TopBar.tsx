@@ -1,6 +1,6 @@
 import type { NavPage } from '@/types';
 import { WalletConnectButton } from '@/components/wallet/WalletConnectButton';
-import { EnergyIcon, GoldIcon, QucIcon } from '@/components/icons/GameIcons';
+import { EnergyIcon, GoldIcon, QucIcon, TokenBurnIcon } from '@/components/icons/GameIcons';
 import { getPageTitle } from '@/data/navigation';
 import { usePlayerStore } from '@/stores/playerStore';
 import { formatNumber } from '@/utils/gear';
@@ -43,7 +43,7 @@ export function TopBar({ currentPage, isLoading, isOfflineMode }: TopBarProps) {
           <span>{player ? `${player.energy}/${maxEnergy}` : '—'}</span>
         </div>
         <div className="game-topbar__chip game-topbar__chip--burn" title="Global burn">
-          <span>🔥</span>
+          <TokenBurnIcon size={16} />
           <span>{formatNumber(globalBurn)}</span>
         </div>
       </div>

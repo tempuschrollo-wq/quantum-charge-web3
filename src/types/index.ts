@@ -65,4 +65,11 @@ export interface GlobalBurnStats {
   totalBurned: number;
 }
 
-export type NavPage = 'home' | 'heroes' | 'dungeon' | 'monster' | 'merchant' | 'wallet';
+export type NavPage =
+  | 'home'
+  | 'heroes'
+  | 'wallet'
+  | 'dungeon'
+  | 'monster'
+  | 'merchant'
+  | 'leaderboard';

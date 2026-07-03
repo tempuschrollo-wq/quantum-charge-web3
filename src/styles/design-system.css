@@ -2288,6 +2288,279 @@
   }
 }
 
+.character-page__top {
+  margin-bottom: var(--qc-space-3);
+}
+
+.character-page__top .archetype-panel {
+  margin: 0;
+}
+
+.game-png-icon {
+  display: block;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.leaderboard-hero-banner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 22rem;
+  border-radius: var(--qc-radius-md);
+  overflow: hidden;
+  background-color: #0a0612;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--qc-border-subtle);
+  margin-bottom: var(--qc-space-3);
+}
+
+.leaderboard-hero-banner__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--qc-space-2);
+  padding: var(--qc-space-3) var(--qc-space-4);
+  background: linear-gradient(
+    180deg,
+    rgba(8, 4, 18, 0.15) 0%,
+    rgba(8, 4, 18, 0.55) 45%,
+    rgba(8, 4, 18, 0.92) 100%
+  );
+}
+
+.leaderboard-hero-banner__prize {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.leaderboard-hero-banner__prize-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.leaderboard-hero-banner__prize-value {
+  font-size: 1.5rem;
+  color: #5eead4;
+  line-height: 1.1;
+}
+
+.leaderboard-hero-banner__prize-detail {
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.leaderboard-countdown__label {
+  margin: 0 0 0.35rem;
+  font-size: 0.75rem;
+  color: #f4c542;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.leaderboard-countdown__grid {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.leaderboard-countdown__unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 3rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--qc-radius-sm);
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(244, 197, 66, 0.35);
+}
+
+.leaderboard-countdown__value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.leaderboard-countdown__unit-label {
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.leaderboard-countdown__ended {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #f87171;
+}
+
+.leaderboard-hero-banner__tracks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.leaderboard-hero-banner__tracks li::before {
+  content: '◆ ';
+  color: #a78bfa;
+}
+
+.leaderboard-hero-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qc-space-2);
+  margin-top: 0.25rem;
+}
+
+.leaderboard-hero-banner__gate,
+.leaderboard-hero-banner__joined,
+.leaderboard-hero-banner__status,
+.leaderboard-hero-banner__feedback {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.leaderboard-hero-banner__joined {
+  color: #4ade80;
+}
+
+.leaderboard-page__fallback {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--qc-text-secondary);
+}
+
+.leaderboard-page__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--qc-space-3);
+}
+
+@media (max-width: 900px) {
+  .leaderboard-page__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.leaderboard-category__hint {
+  margin: 0 0 var(--qc-space-2);
+  font-size: 0.75rem;
+  color: var(--qc-text-secondary);
+}
+
+.leaderboard-category__prizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qc-space-2);
+  margin-bottom: var(--qc-space-2);
+}
+
+.leaderboard-category__prize {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--qc-radius-sm);
+  background: var(--qc-surface-raised);
+  border: 1px solid var(--qc-border-subtle);
+}
+
+.leaderboard-category__you {
+  margin: 0 0 var(--qc-space-2);
+  font-size: 0.8125rem;
+}
+
+.leaderboard-table-wrap {
+  overflow-x: auto;
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: 0.45rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--qc-border-subtle);
+}
+
+.leaderboard-table th {
+  color: var(--qc-text-secondary);
+  font-weight: 600;
+}
+
+.leaderboard-table__empty {
+  text-align: center;
+  color: var(--qc-text-secondary);
+  padding: var(--qc-space-3) !important;
+}
+
+.leaderboard-table__row--you {
+  background: rgba(124, 92, 255, 0.08);
+}
+
+.leaderboard-table__row--prize {
+  background: rgba(244, 197, 66, 0.06);
+}
+
+.leaderboard-table__name {
+  display: block;
+  font-weight: 600;
+}
+
+.leaderboard-table__wallet {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--qc-text-secondary);
+}
+
+.leaderboard-table__sub {
+  font-size: 0.7rem;
+  color: var(--qc-text-secondary);
+  font-weight: 400;
+}
+
+.leaderboard-table__medal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.leaderboard-table__medal--1 {
+  background: #f4c542;
+  color: #1a1200;
+}
+
+.leaderboard-table__medal--2 {
+  background: #c0c0c0;
+  color: #1a1a1a;
+}
+
+.leaderboard-table__medal--3 {
+  background: #cd7f32;
+  color: #1a0f00;
+}
+
 .monster-page {
   gap: var(--qc-space-3) !important;
 }
