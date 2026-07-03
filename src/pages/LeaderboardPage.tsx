@@ -46,6 +46,7 @@ export function LeaderboardPage({ onGoHeroGallery }: LeaderboardPageProps) {
       subtitle="Battle Pass holders compete for $QUC — dungeon earnings & level."
       className="leaderboard-page"
     >
+      <div className="leaderboard-page__stage">
       <LeaderboardHeroBanner
         seasonEndsAt={seasonEndsAt}
         isLoading={isLoading}
@@ -61,7 +62,7 @@ export function LeaderboardPage({ onGoHeroGallery }: LeaderboardPageProps) {
       />
 
       {!isOfflineMode && !isLoading && standings?.season && (
-        <div className="leaderboard-page__grid">
+        <div className="leaderboard-page__grid leaderboard-page__grid--overlap">
           <LeaderboardCategoryTable
             category="dungeon_quc"
             data={standings.categories.dungeon_quc}
@@ -80,6 +81,7 @@ export function LeaderboardPage({ onGoHeroGallery }: LeaderboardPageProps) {
           Rankings load from the server after migration <code>020_leaderboard.sql</code> is applied.
         </p>
       )}
+      </div>
     </PageLayout>
   );
 }

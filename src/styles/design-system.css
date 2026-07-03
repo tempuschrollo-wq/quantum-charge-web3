@@ -268,11 +268,17 @@
   font-family: var(--font-mono) !important;
   font-size: 0.8125rem !important;
   font-weight: 500 !important;
-  padding: 0.35rem 0.65rem !important;
+  padding: 0.4rem 0.7rem !important;
   border-radius: var(--qc-radius-sm) !important;
   background: var(--qc-surface-2) !important;
   border: 1px solid var(--qc-border) !important;
-  gap: 0.35rem !important;
+  gap: 0.45rem !important;
+}
+
+.game-topbar__chip .game-png-icon {
+  width: 1.5rem !important;
+  height: 1.5rem !important;
+  flex-shrink: 0;
 }
 
 .game-topbar__level {
@@ -2303,18 +2309,25 @@
   image-rendering: crisp-edges;
 }
 
+.leaderboard-page__stage {
+  position: relative;
+  width: 100%;
+  /* reserve space below for overlapped leaderboard tables */
+  padding-bottom: calc(100% * 9 / 16 * 0.22);
+}
+
 .leaderboard-hero-banner {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: 22rem;
   border-radius: var(--qc-radius-md);
   overflow: hidden;
   background-color: #0a0612;
-  background-size: cover;
-  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center center;
   border: 1px solid var(--qc-border-subtle);
-  margin-bottom: var(--qc-space-3);
+  margin-bottom: 0;
 }
 
 .leaderboard-hero-banner__overlay {
@@ -2325,11 +2338,12 @@
   justify-content: flex-end;
   gap: var(--qc-space-2);
   padding: var(--qc-space-3) var(--qc-space-4);
+  max-width: 52%;
   background: linear-gradient(
-    180deg,
-    rgba(8, 4, 18, 0.15) 0%,
-    rgba(8, 4, 18, 0.55) 45%,
-    rgba(8, 4, 18, 0.92) 100%
+    90deg,
+    rgba(8, 4, 18, 0.92) 0%,
+    rgba(8, 4, 18, 0.55) 70%,
+    rgba(8, 4, 18, 0) 100%
   );
 }
 
@@ -2450,9 +2464,38 @@
   gap: var(--qc-space-3);
 }
 
+.leaderboard-page__grid--overlap {
+  position: relative;
+  z-index: 2;
+  /* pull up ~30% of 16:9 banner height */
+  margin-top: calc(-100% * 9 / 16 * 0.3);
+  padding: 0 var(--qc-space-1);
+}
+
+.leaderboard-page__grid--overlap .leaderboard-category {
+  background: rgba(12, 8, 22, 0.94);
+  backdrop-filter: blur(8px);
+  border-color: rgba(124, 92, 255, 0.25);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
 @media (max-width: 900px) {
+  .leaderboard-hero-banner__overlay {
+    max-width: 100%;
+    background: linear-gradient(
+      180deg,
+      rgba(8, 4, 18, 0.1) 0%,
+      rgba(8, 4, 18, 0.75) 55%,
+      rgba(8, 4, 18, 0.95) 100%
+    );
+  }
+
   .leaderboard-page__grid {
     grid-template-columns: 1fr;
+  }
+
+  .leaderboard-page__grid--overlap {
+    margin-top: calc(-100% * 9 / 16 * 0.22);
   }
 }
 

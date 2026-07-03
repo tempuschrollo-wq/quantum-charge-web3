@@ -31,19 +31,19 @@ export function TopBar({ currentPage, isLoading, isOfflineMode }: TopBarProps) {
 
       <div className="game-topbar__currencies">
         <div className="game-topbar__chip" title="Gold">
-          <GoldIcon size={16} />
+          <GoldIcon size={24} />
           <span>{player ? formatNumber(player.gold) : '—'}</span>
         </div>
         <div className="game-topbar__chip" title="$QUC Balance">
-          <QucIcon size={16} />
+          <QucIcon size={24} />
           <span>{player ? formatNumber(player.qucBalance) : '—'}</span>
         </div>
         <div className="game-topbar__chip" title="Energy">
-          <EnergyIcon size={16} />
+          <EnergyIcon size={24} />
           <span>{player ? `${player.energy}/${maxEnergy}` : '—'}</span>
         </div>
         <div className="game-topbar__chip game-topbar__chip--burn" title="Global burn">
-          <TokenBurnIcon size={16} />
+          <TokenBurnIcon size={24} />
           <span>{formatNumber(globalBurn)}</span>
         </div>
       </div>
