@@ -95,6 +95,7 @@ function mapEndResult(raw: Record<string, unknown>): EndDungeonResult {
     newGold: raw.new_gold as number,
     newQucBalance: raw.new_quc_balance as number,
     newExp: raw.new_exp as number,
+    newLevel: raw.new_level as number | undefined,
     newEnergy: raw.new_energy as number,
     energyGained: (raw.energy_gained as number) ?? 0,
     expEnergyBuffer: raw.exp_energy_buffer as number,

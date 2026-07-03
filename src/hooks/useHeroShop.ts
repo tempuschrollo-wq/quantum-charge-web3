@@ -62,7 +62,14 @@ export function useHeroShop() {
       }
 
       const isPremium = isPremiumSkin(skin);
-      const usdcAmount = isPremium && isPaymentsLive() ? skin.usdcCost : 0;
+      if (isPremium && !isPaymentsLive()) {
+        return {
+          success: false,
+          message:
+            'Pembayaran USDC belum aktif (VITE_MERCHANT_WALLET_ADDRESS). Rebuild site dengan .env yang benar.',
+        };
+      }
+      const usdcAmount = isPremium ? skin.usdcCost : 0;
 
       setIsProcessing(true);
       setMessage(null);

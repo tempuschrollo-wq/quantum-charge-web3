@@ -5,7 +5,7 @@ import { buildGearsFromDb, createDefaultGears, createGearItem } from '@/utils/ge
 import { computePlayerBaseStats } from '@/utils/archetype';
 import { resolvePlayerLevelExp } from '@/utils/playerLevel';
 import { resolveSkinForArchetype } from '@/lib/characters/heroSkins';
-import { BATTLE_PASS_HERO_ID, BATTLE_PASS_QUC_COST } from '@/lib/battlePass/config';
+import { BATTLE_PASS_HERO_ID } from '@/lib/battlePass/config';
 
 interface PlayerState {
   player: Player | null;
@@ -35,6 +35,7 @@ interface PlayerState {
     gold: number;
     qucBalance: number;
     exp: number;
+    level?: number;
     healthPotion?: number;
     manaPotion?: number;
     energy?: number;
@@ -44,7 +45,7 @@ interface PlayerState {
   applyFoodPurchase: (gold: number, foodId: string, durationRuns: number) => void;
   consumeFoodBuffRun: () => void;
   addOwnedPremiumSkin: (skinId: string) => void;
-  applyBattlePass: (qucBalanceAfter?: number) => void;
+  applyBattlePass: () => void;
 }
 
 export const usePlayerStore = create<PlayerState>((set, get) => ({
@@ -93,9 +94,16 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     const updated = { ...player, ...partial };
 
     if (partial.exp !== undefined) {
-      const resolved = resolvePlayerLevelExp(player.level, partial.exp);
-      updated.level = resolved.level;
-      updated.exp = resolved.exp;
+      if (partial.level !== undefined) {
+        updated.level = partial.level;
+        updated.exp = partial.exp;
+      } else {
+        const resolved = resolvePlayerLevelExp(player.level, partial.exp);
+        updated.level = resolved.level;
+        updated.exp = resolved.exp;
+      }
+    } else if (partial.level !== undefined) {
+      updated.level = partial.level;
     }
 
     if (partial.archetype) {
@@ -179,10 +187,13 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     });
   },
 
-  applyDungeonClear: ({ gold, qucBalance, exp, healthPotion, manaPotion, energy, expEnergyBuffer }) => {
+  applyDungeonClear: ({ gold, qucBalance, exp, level, healthPotion, manaPotion, energy, expEnergyBuffer }) => {
     const { player } = get();
     if (!player) return;
-    const resolved = resolvePlayerLevelExp(player.level, exp);
+    const resolved =
+      level !== undefined
+        ? { level, exp, levelsGained: level - player.level }
+        : resolvePlayerLevelExp(player.level, exp);
     const leveledUp = resolved.level !== player.level;
     set({
       player: {
@@ -246,8 +257,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     set({ player: { ...player, ownedPremiumSkins: [...owned, skinId] } });
   },
 
-  applyBattlePass: (qucBalanceAfter) => {
-    const { player, globalBurnTotal } = get();
+  applyBattlePass: () => {
+    const { player } = get();
     if (!player || player.battlePassOwned) return;
 
     const owned = player.ownedPremiumSkins ?? [];
@@ -259,10 +270,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       player: {
         ...player,
         battlePassOwned: true,
-        qucBalance: qucBalanceAfter ?? player.qucBalance - BATTLE_PASS_QUC_COST,
         ownedPremiumSkins: nextOwned,
       },
-      globalBurnTotal: globalBurnTotal + BATTLE_PASS_QUC_COST,
     });
   },
 }));
@@ -274,6 +283,7 @@ const DEMO_PLAYER: Player = {
   archetype: 'fighter',
   level: 1,
   exp: 0,
+  totalMobKills: 0,
   gold: 500,
   qucBalance: 2500,
   personalBurn: 0,

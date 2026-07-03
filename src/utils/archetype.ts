@@ -5,11 +5,14 @@ import type {
   ArchetypeStats,
 } from '@/types/archetype';
 import { applySkinStatBonus, getHeroSkin } from '@/lib/characters/heroSkins';
-import { QUC_PER_USD } from '@/utils/upgrade';
+import { qucAmountForUsd, QUC_USD_FALLBACK } from '@/lib/solana/qucPrice';
 
 /** Cost to change archetype — $2 USD worth of $QUC (burn, no refund) */
 export const ARCHETYPE_CHANGE_USD = 2;
-export const ARCHETYPE_CHANGE_QUC = ARCHETYPE_CHANGE_USD * QUC_PER_USD;
+
+export function getArchetypeChangeQuc(qucUsdPrice: number = QUC_USD_FALLBACK): number {
+  return qucAmountForUsd(ARCHETYPE_CHANGE_USD, qucUsdPrice);
+}
 
 export const ARCHETYPES: ArchetypeDefinition[] = [
   {
@@ -115,6 +118,11 @@ export function computePlayerBaseStats(
   return applySkinStatBonus(base, getHeroSkin(heroSkinId));
 }
 
-export function getArchetypeChangeCost(): { qucAmount: number; usdEstimate: number } {
-  return { qucAmount: ARCHETYPE_CHANGE_QUC, usdEstimate: ARCHETYPE_CHANGE_USD };
+export function getArchetypeChangeCost(
+  qucUsdPrice?: number,
+): { qucAmount: number; usdEstimate: number } {
+  return {
+    qucAmount: getArchetypeChangeQuc(qucUsdPrice),
+    usdEstimate: ARCHETYPE_CHANGE_USD,
+  };
 }

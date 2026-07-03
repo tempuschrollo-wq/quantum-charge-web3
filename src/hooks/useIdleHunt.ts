@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SpawnedIdleMob } from '@/data/idleMonsters';
 import { rollIdleMonster } from '@/data/idleMonsters';
+import { applyMonsterFieldKill } from '@/lib/api';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { usePlayerStore } from '@/stores/playerStore';
 import { applyFoodBuffToStats } from '@/utils/buffs';
 import { getAverageGearLevel } from '@/utils/gear';
@@ -19,6 +21,7 @@ export interface HuntDamageHit {
 export function useIdleHunt() {
   const player = usePlayerStore((s) => s.player);
   const gears = usePlayerStore((s) => s.gears);
+  const isOfflineMode = usePlayerStore((s) => s.isOfflineMode);
   const applyPlayerUpdate = usePlayerStore((s) => s.applyPlayerUpdate);
   const consumeFoodBuffRun = usePlayerStore((s) => s.consumeFoodBuffRun);
 
@@ -31,6 +34,7 @@ export function useIdleHunt() {
   const mobRef = useRef<SpawnedIdleMob | null>(null);
   const hitId = useRef(0);
   const spawnId = useRef(0);
+  const persistQueue = useRef(Promise.resolve());
 
   const computeHitDamage = useCallback(() => {
     if (!player?.baseStats || !player.archetype) return { damage: 12, isCrit: false };
@@ -68,6 +72,33 @@ export function useIdleHunt() {
     setMob(next);
   }, [player?.level]);
 
+  const persistKill = useCallback(
+    (playerId: string, gold: number, exp: number) => {
+      persistQueue.current = persistQueue.current
+        .then(async () => {
+          const result = await applyMonsterFieldKill(playerId, gold, exp);
+          if (!result.success) {
+            console.warn('[IdleHunt] persist failed:', result.message);
+            return;
+          }
+          applyPlayerUpdate({
+            gold: result.data.gold,
+            exp: result.data.exp,
+            level: result.data.level,
+            totalMobKills: result.data.totalMobKills,
+            ...(result.data.energy !== undefined ? { energy: result.data.energy } : {}),
+            ...(result.data.expEnergyBuffer !== undefined
+              ? { expEnergyBuffer: result.data.expEnergyBuffer }
+              : {}),
+          });
+        })
+        .catch((err) => {
+          console.warn('[IdleHunt] persist error:', err);
+        });
+    },
+    [applyPlayerUpdate],
+  );
+
   const onKill = useCallback(() => {
     const current = mobRef.current;
     if (!current || !player) return;
@@ -86,11 +117,20 @@ export function useIdleHunt() {
       sessionBuffUsed.current = true;
     }
 
-    applyPlayerUpdate({ gold: player.gold + gold, exp: player.exp + exp });
+    applyPlayerUpdate({
+      gold: player.gold + gold,
+      exp: player.exp + exp,
+      totalMobKills: (player.totalMobKills ?? 0) + 1,
+    });
     setSessionKills((k) => k + 1);
     setLog(`+${gold} Gold · +${exp} EXP`);
+
+    if (!isOfflineMode && isSupabaseConfigured) {
+      persistKill(player.id, gold, exp);
+    }
+
     spawn();
-  }, [player, applyPlayerUpdate, consumeFoodBuffRun, spawn]);
+  }, [player, applyPlayerUpdate, consumeFoodBuffRun, spawn, isOfflineMode, persistKill]);
 
   useEffect(() => {
     if (!mob) spawn();
@@ -124,6 +164,7 @@ export function useIdleHunt() {
     mob,
     hits,
     sessionKills,
+    totalKills: player?.totalMobKills ?? 0,
     log,
     running,
     setRunning,

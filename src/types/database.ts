@@ -305,7 +305,34 @@ export interface Database {
       purchase_battle_pass: {
         Args: {
           p_player_id: string;
-          p_quc_cost?: number;
+          p_usdc_amount?: number;
+          p_tx_signature?: string;
+          p_payer_wallet?: string;
+        };
+        Returns: Json;
+      };
+      confirm_quc_deposit: {
+        Args: {
+          p_player_id: string;
+          p_wallet_address: string;
+          p_tx_signature: string;
+          p_quc_amount: number;
+        };
+        Returns: Json;
+      };
+      request_quc_withdraw: {
+        Args: {
+          p_player_id: string;
+          p_quc_amount: number;
+          p_quc_usd_price?: number;
+        };
+        Returns: Json;
+      };
+      apply_monster_field_kill: {
+        Args: {
+          p_player_id: string;
+          p_gold: number;
+          p_exp: number;
         };
         Returns: Json;
       };

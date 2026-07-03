@@ -14,6 +14,7 @@ import { usePlayerStore } from '@/stores/playerStore';
 import { getDefaultSkinId } from '@/lib/characters/heroSkins';
 import { computePlayerBaseStats, getArchetypeChangeCost } from '@/utils/archetype';
 import { createDefaultGears } from '@/utils/gear';
+import { useQucPrice } from '@/hooks/useQucPrice';
 
 export function useArchetype() {
   const [isProcessing, setIsProcessing] = useState(false);
@@ -34,7 +35,8 @@ export function useArchetype() {
     applyPlayerUpdate,
   } = usePlayerStore();
 
-  const changeCost = getArchetypeChangeCost();
+  const { qucUsdPrice } = useQucPrice();
+  const changeCost = getArchetypeChangeCost(qucUsdPrice);
   const premiumUnlocked = hasPremiumUnlock(player?.ownedPremiumSkins);
 
   const selectArchetype = useCallback(

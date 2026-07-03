@@ -23,6 +23,8 @@ export interface Player {
   archetype: ActiveArchetypeId | null;
   level: number;
   exp: number;
+  /** Lifetime mob kills in Monster Fields (persisted) */
+  totalMobKills: number;
   gold: number;
   qucBalance: number;
   personalBurn: number;

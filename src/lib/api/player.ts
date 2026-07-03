@@ -19,6 +19,7 @@ type PlayerRow = {
   energy?: number;
   exp_energy_buffer?: number;
   battle_pass_owned?: boolean;
+  total_mob_kills?: number;
   gender?: string | null;
   hair_color?: string | null;
   outfit_color?: string | null;
@@ -59,6 +60,7 @@ export function mapPlayerRow(
     archetype,
     level: row.level,
     exp: row.exp,
+    totalMobKills: row.total_mob_kills ?? 0,
     gold: row.gold,
     qucBalance: row.quc_balance,
     personalBurn,
@@ -93,7 +95,13 @@ function mapSupabaseError(error: { message: string }): string {
     return 'Database missing appearance columns. Run migration 008_character_appearance.sql.';
   }
   if (msg.includes('function') && msg.includes('does not exist')) {
-    return 'Database RPC not found. Run Supabase migrations.';
+    return 'Database RPC not found. Run Supabase migrations (through 017).';
+  }
+  if (msg.includes('hero_skin_payments')) {
+    return 'Database missing hero_skin_payments. Run migration 011b_hero_skin_payments_fix.sql.';
+  }
+  if (msg.includes('total_mob_kills')) {
+    return 'Database missing total_mob_kills. Run migration 017_player_progress_sync.sql.';
   }
   return msg;
 }
@@ -341,6 +349,49 @@ export async function updatePlayerAppearance(
   }
 
   return { success: true, data: undefined };
+}
+
+/** Persist Monster Fields kill rewards (gold, EXP, level, lifetime kills) */
+export async function applyMonsterFieldKill(
+  playerId: string,
+  gold: number,
+  exp: number,
+): Promise<
+  ApiResult<{
+    gold: number;
+    exp: number;
+    level: number;
+    totalMobKills: number;
+    energy?: number;
+    expEnergyBuffer?: number;
+  }>
+> {
+  if (!isSupabaseConfigured) {
+    return { success: false, message: 'Supabase is not configured.' };
+  }
+
+  const { data, error } = await supabase.rpc('apply_monster_field_kill', {
+    p_player_id: playerId,
+    p_gold: gold,
+    p_exp: exp,
+  });
+
+  if (error) {
+    return { success: false, message: mapSupabaseError(error) };
+  }
+
+  const row = data as Record<string, unknown>;
+  return {
+    success: true,
+    data: {
+      gold: row.new_gold as number,
+      exp: row.new_exp as number,
+      level: row.new_level as number,
+      totalMobKills: row.total_mob_kills as number,
+      energy: row.new_energy as number | undefined,
+      expEnergyBuffer: row.exp_energy_buffer as number | undefined,
+    },
+  };
 }
 
 /** Returns true when player exists but has not chosen archetype yet */

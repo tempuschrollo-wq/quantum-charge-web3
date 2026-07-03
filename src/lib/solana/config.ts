@@ -11,6 +11,8 @@ const USDC_MINT_BY_NETWORK: Record<string, string> = {
   testnet: '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU',
 };
 
+const DEFAULT_QUC_MINT_MAINNET = '4ba5BSyeqrE7fyaw7BNKVJnLzWyc35BzHxCdmRPipump';
+
 export function getSolanaNetwork(): string {
   return import.meta.env.VITE_SOLANA_NETWORK ?? 'devnet';
 }
@@ -21,9 +23,34 @@ export function getUsdcMint(): PublicKey {
   return new PublicKey(mint);
 }
 
-/** Your wallet — USDC from premium hero sales lands here */
+export function getQucMint(): PublicKey {
+  const address =
+    import.meta.env.VITE_QUC_MINT?.trim() ||
+    (getSolanaNetwork() === 'mainnet-beta' ? DEFAULT_QUC_MINT_MAINNET : '');
+  if (!address) {
+    throw new Error('VITE_QUC_MINT is not configured.');
+  }
+  return new PublicKey(address);
+}
+
+export function getQucDecimals(): number {
+  const raw = import.meta.env.VITE_QUC_DECIMALS;
+  const parsed = raw ? Number(raw) : 6;
+  return Number.isFinite(parsed) ? parsed : 6;
+}
+
+/** Shop wallet — USDC from hero + battle pass */
 export function getMerchantWallet(): PublicKey | null {
-  const address = import.meta.env.VITE_MERCHANT_WALLET_ADDRESS?.trim();
+  return parsePubkey(import.meta.env.VITE_MERCHANT_WALLET_ADDRESS);
+}
+
+/** Treasury wallet — QUC deposits & withdraws (creator wallet) */
+export function getTreasuryWallet(): PublicKey | null {
+  const treasury = import.meta.env.VITE_GAME_TREASURY_WALLET?.trim();
+  return parsePubkey(treasury || undefined);
+}
+
+function parsePubkey(address: string | undefined): PublicKey | null {
   if (!address) return null;
   try {
     return new PublicKey(address);
@@ -36,7 +63,16 @@ export function isMerchantWalletConfigured(): boolean {
   return getMerchantWallet() !== null;
 }
 
-/** USDC checkout only when merchant wallet is set — pre-live skips on-chain payment */
+export function isTreasuryConfigured(): boolean {
+  return getTreasuryWallet() !== null && Boolean(import.meta.env.VITE_QUC_MINT?.trim());
+}
+
+/** USDC checkout when merchant wallet is set */
 export function isPaymentsLive(): boolean {
   return isMerchantWalletConfigured();
+}
+
+/** On-chain QUC deposit when treasury + mint configured */
+export function isQucOnchainLive(): boolean {
+  return isTreasuryConfigured();
 }

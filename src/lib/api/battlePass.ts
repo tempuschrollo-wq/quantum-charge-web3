@@ -1,16 +1,20 @@
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { ApiResult } from '@/lib/api/player';
-import { BATTLE_PASS_QUC_COST } from '@/lib/battlePass/config';
+import { BATTLE_PASS_USD } from '@/lib/battlePass/config';
 
 export type BattlePassPurchaseResult = {
   battlePassOwned: boolean;
-  qucBalance: number;
   heroSkinId: string;
+  usdcPaid: number;
 };
 
 export async function purchaseBattlePass(
   playerId: string,
-  qucCost = BATTLE_PASS_QUC_COST,
+  options: {
+    usdcAmount?: number;
+    txSignature: string;
+    payerWallet: string;
+  },
 ): Promise<ApiResult<BattlePassPurchaseResult>> {
   if (!isSupabaseConfigured) {
     return { success: false, message: 'Database not configured.' };
@@ -18,7 +22,9 @@ export async function purchaseBattlePass(
 
   const { data, error } = await supabase.rpc('purchase_battle_pass', {
     p_player_id: playerId,
-    p_quc_cost: qucCost,
+    p_usdc_amount: options.usdcAmount ?? BATTLE_PASS_USD,
+    p_tx_signature: options.txSignature,
+    p_payer_wallet: options.payerWallet,
   });
 
   if (error) {
@@ -34,8 +40,8 @@ export async function purchaseBattlePass(
     success: true,
     data: {
       battlePassOwned: Boolean(raw.battle_pass_owned),
-      qucBalance: (raw.quc_balance as number) ?? 0,
       heroSkinId: (raw.hero_skin as string) ?? 'julio',
+      usdcPaid: (raw.usdc_paid as number) ?? BATTLE_PASS_USD,
     },
   };
 }

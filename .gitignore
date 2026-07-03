@@ -12,6 +12,8 @@ dist
 dist-ssr
 *.local
 .env
+*-key.txt
+vespa-key.txt
 .tmp-lpc
 
 # SPD TeaVM build artifacts (source stays in vendor/)

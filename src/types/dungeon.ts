@@ -110,6 +110,7 @@ export interface EndDungeonResult {
   newGold?: number;
   newQucBalance?: number;
   newExp?: number;
+  newLevel?: number;
   newEnergy?: number;
   energyGained?: number;
   expEnergyBuffer?: number;

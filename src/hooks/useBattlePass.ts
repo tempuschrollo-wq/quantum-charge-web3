@@ -1,29 +1,35 @@
+import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { useCallback, useState } from 'react';
-import { fetchGlobalBurnTotal, fetchPlayerById } from '@/lib/api';
+import { fetchPlayerById } from '@/lib/api';
 import { purchaseBattlePass } from '@/lib/api/battlePass';
 import {
   BATTLE_PASS_ENERGY_BONUS,
-  BATTLE_PASS_QUC_COST,
   BATTLE_PASS_USD,
 } from '@/lib/battlePass/config';
 import { getBattlePassHero } from '@/lib/characters/heroSkins';
+import { isMerchantWalletConfigured, isPaymentsLive } from '@/lib/solana/config';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { usePlayerStore } from '@/stores/playerStore';
 import { BASE_MAX_ENERGY } from '@/types/energy';
-import { formatQuc } from '@/utils/gear';
 
 export function useBattlePass() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
+  const { connection } = useConnection();
+  const { publicKey, sendTransaction } = useWallet();
   const player = usePlayerStore((s) => s.player);
   const isOfflineMode = usePlayerStore((s) => s.isOfflineMode);
   const applyBattlePass = usePlayerStore((s) => s.applyBattlePass);
-  const setGlobalBurnTotal = usePlayerStore((s) => s.setGlobalBurnTotal);
 
   const hero = getBattlePassHero();
   const owned = Boolean(player?.battlePassOwned);
-  const canAfford = Boolean(player && player.qucBalance >= BATTLE_PASS_QUC_COST);
+  const paymentsLive = isPaymentsLive();
+  const canPurchase =
+    owned ||
+    isOfflineMode ||
+    !isSupabaseConfigured ||
+    (paymentsLive && Boolean(publicKey && sendTransaction));
 
   const purchase = useCallback(async () => {
     if (!player) {
@@ -31,13 +37,6 @@ export function useBattlePass() {
     }
     if (owned) {
       return { success: true, message: 'Battle pass already owned.' };
-    }
-    if (!canAfford) {
-      const need = formatQuc(BATTLE_PASS_QUC_COST - player.qucBalance);
-      return {
-        success: false,
-        message: `Need ${need} more $QUC (${formatQuc(BATTLE_PASS_QUC_COST)} total).`,
-      };
     }
 
     setIsProcessing(true);
@@ -51,13 +50,41 @@ export function useBattlePass() {
         return { success: true, message: msg };
       }
 
-      const result = await purchaseBattlePass(player.id);
+      if (!publicKey || !sendTransaction) {
+        return { success: false, message: 'Connect Phantom wallet for USDC payment.' };
+      }
+      if (!isMerchantWalletConfigured()) {
+        return { success: false, message: 'Shop wallet not configured.' };
+      }
+
+      const wallet = publicKey.toBase58();
+      if (wallet.toLowerCase() !== player.walletAddress.toLowerCase()) {
+        return {
+          success: false,
+          message: 'Connected wallet must match your game account.',
+        };
+      }
+
+      const { sendUsdcPayment } = await import('@/lib/solana/usdcPayment');
+      const txSignature = await sendUsdcPayment({
+        connection,
+        payer: publicKey,
+        sendTransaction,
+        amountUsdc: BATTLE_PASS_USD,
+      });
+
+      const result = await purchaseBattlePass(player.id, {
+        usdcAmount: BATTLE_PASS_USD,
+        txSignature,
+        payerWallet: wallet,
+      });
+
       if (!result.success) {
         setMessage(result.message);
         return result;
       }
 
-      applyBattlePass(result.data.qucBalance);
+      applyBattlePass();
 
       const refreshed = await fetchPlayerById(player.id);
       if (refreshed) {
@@ -70,27 +97,36 @@ export function useBattlePass() {
         });
       }
 
-      const burnTotal = await fetchGlobalBurnTotal();
-      setGlobalBurnTotal(burnTotal);
-
-      const msg = `Battle pass unlocked! ${formatQuc(BATTLE_PASS_QUC_COST)} $QUC sent to treasury.`;
+      const msg = `Battle pass unlocked! ${BATTLE_PASS_USD} USDC paid to shop wallet.`;
       setMessage(msg);
       return { success: true, message: msg };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Purchase failed.';
+      setMessage(msg);
+      return { success: false, message: msg };
     } finally {
       setIsProcessing(false);
     }
-  }, [player, owned, canAfford, isOfflineMode, applyBattlePass, setGlobalBurnTotal]);
+  }, [
+    player,
+    owned,
+    isOfflineMode,
+    connection,
+    publicKey,
+    sendTransaction,
+    applyBattlePass,
+  ]);
 
   return {
     hero,
     owned,
-    canAfford,
+    canPurchase,
     isProcessing,
     message,
     purchase,
     usdPrice: BATTLE_PASS_USD,
-    qucCost: BATTLE_PASS_QUC_COST,
     energyBonus: BATTLE_PASS_ENERGY_BONUS,
     maxEnergy: BASE_MAX_ENERGY + BATTLE_PASS_ENERGY_BONUS,
+    paymentsLive,
   };
 }

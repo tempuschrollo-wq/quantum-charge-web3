@@ -248,6 +248,7 @@ export function useDungeon() {
           gold: result.newGold,
           qucBalance: result.newQucBalance ?? player.qucBalance,
           exp: result.newExp ?? player.exp,
+          level: result.newLevel,
           healthPotion: result.newHealthPotion,
           manaPotion: result.newManaPotion,
           energy: result.newEnergy,

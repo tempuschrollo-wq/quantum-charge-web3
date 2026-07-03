@@ -2,20 +2,19 @@ import { HeroPortraitImage } from '@/components/character/HeroPortraitImage';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Panel';
 import { useBattlePass } from '@/hooks/useBattlePass';
-import { formatQuc } from '@/utils/gear';
 
 export function BattlePassPanel() {
   const {
     hero,
     owned,
-    canAfford,
+    canPurchase,
     isProcessing,
     message,
     purchase,
     usdPrice,
-    qucCost,
     energyBonus,
     maxEnergy,
+    paymentsLive,
   } = useBattlePass();
 
   if (!hero) return null;
@@ -29,8 +28,7 @@ export function BattlePassPanel() {
 
         <div className="battle-pass-panel__details">
           <p className="battle-pass-panel__lead">
-            One-time unlock — ${usdPrice} worth of $QUC ({formatQuc(qucCost)}) credited to the game
-            treasury.
+            One-time unlock — <strong>${usdPrice} USDC</strong> to the shop wallet (not in-game $QUC).
           </p>
 
           <ul className="battle-pass-panel__perks">
@@ -53,16 +51,17 @@ export function BattlePassPanel() {
             ) : (
               <Button
                 variant="primary"
-                disabled={isProcessing || !canAfford}
+                disabled={isProcessing || !canPurchase}
                 onClick={() => purchase()}
               >
-                {isProcessing
-                  ? 'Processing…'
-                  : `Unlock for ${formatQuc(qucCost)} $QUC ($${usdPrice})`}
+                {isProcessing ? 'Processing…' : `Unlock for $${usdPrice} USDC`}
               </Button>
             )}
-            {!owned && !canAfford && (
-              <p className="battle-pass-panel__hint">Not enough $QUC in your in-game balance.</p>
+            {!owned && !canPurchase && paymentsLive && (
+              <p className="battle-pass-panel__hint">Connect your game wallet to pay with USDC.</p>
+            )}
+            {!owned && !paymentsLive && (
+              <p className="battle-pass-panel__hint">USDC checkout not configured on this server.</p>
             )}
           </div>
 

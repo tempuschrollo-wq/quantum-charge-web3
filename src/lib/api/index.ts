@@ -9,6 +9,7 @@ export {
   updatePlayerAppearance,
   updatePlayerUsername,
   purchaseHeroSkin,
+  applyMonsterFieldKill,
 } from './player';
 export type { PlayerAppearance, CreatePlayerInput, ApiResult } from './player';
 export { setInitialArchetype } from './archetype';

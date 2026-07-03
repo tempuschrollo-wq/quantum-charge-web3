@@ -7,7 +7,8 @@ import { MONSTER_ZONES, filterMonstersByZone } from '@/data/monsterZones';
 import { useIdleHunt } from '@/hooks/useIdleHunt';
 
 export function MonsterPage() {
-  const { mob, hits, sessionKills, log, running, setRunning, playerLevel, player } = useIdleHunt();
+  const { mob, hits, sessionKills, totalKills, log, running, setRunning, playerLevel, player } =
+    useIdleHunt();
   const [zone, setZone] = useState(MONSTER_ZONES[0]);
 
   const zoneMonsters = useMemo(
@@ -23,7 +24,7 @@ export function MonsterPage() {
       actions={
         <div className="monster-page__meta">
           <span>Lv.{playerLevel}</span>
-          <span>Kills {sessionKills}</span>
+          <span>Kills {totalKills}</span>
         </div>
       }
     >
