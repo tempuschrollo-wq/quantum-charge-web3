@@ -14,6 +14,8 @@ interface ImportMetaEnv {
   readonly VITE_QUC_MINT?: string;
   readonly VITE_QUC_DECIMALS?: string;
   readonly VITE_USDC_MINT?: string;
+  /** Comma-separated promo/ad wallet addresses (unlock all heroes + battle pass + gear Lv10) */
+  readonly VITE_PROMO_WALLETS?: string;
 }
 
 interface ImportMeta {

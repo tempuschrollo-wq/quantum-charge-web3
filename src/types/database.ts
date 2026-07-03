@@ -336,6 +336,10 @@ export interface Database {
         };
         Returns: Json;
       };
+      sync_promo_wallet_perks: {
+        Args: { p_player_id: string };
+        Returns: Json;
+      };
       player_max_energy: {
         Args: { p_player_id: string };
         Returns: number;

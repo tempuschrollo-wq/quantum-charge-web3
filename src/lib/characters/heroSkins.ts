@@ -197,6 +197,11 @@ export function getAllPremiumHeroes(): HeroSkin[] {
   return HERO_SKINS.filter((s) => s.tier === 'premium' && s.source !== 'battle_pass');
 }
 
+/** Every premium skin id (gallery + battle pass) — used for promo unlocks */
+export function getAllPremiumSkinIds(): string[] {
+  return HERO_SKINS.filter((s) => s.tier === 'premium').map((s) => s.id);
+}
+
 export function getBattlePassHero(): HeroSkin | undefined {
   return HERO_SKINS.find((s) => s.source === 'battle_pass');
 }

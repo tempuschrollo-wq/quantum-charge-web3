@@ -7,6 +7,7 @@ import {
   fetchPlayerGears,
   playerNeedsArchetype,
 } from '@/lib/api';
+import { resolvePromoPlayerState } from '@/lib/promo/resolvePromo';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { usePlayerStore } from '@/stores/playerStore';
 import { createDefaultGears } from '@/utils/gear';
@@ -88,11 +89,17 @@ export function usePlayerData() {
       }
 
       const personalBurn = await fetchPersonalBurn(playerData.id);
-      const fullPlayer = { ...playerData, personalBurn };
+      let fullPlayer = { ...playerData, personalBurn };
 
       if (playerNeedsArchetype(fullPlayer)) {
-        setPlayer(fullPlayer);
-        setGears(createDefaultGears());
+        const promo = await resolvePromoPlayerState(
+          walletAddress,
+          fullPlayer,
+          createDefaultGears(),
+          personalBurn,
+        );
+        setPlayer(promo.player);
+        setGears(promo.gears);
         setGlobalBurnTotal(burnTotal);
         setNeedsArchetypeSelection(true);
         setNeedsNewPlayer(false);
@@ -100,9 +107,16 @@ export function usePlayerData() {
       }
 
       const playerGears = await fetchPlayerGears(fullPlayer.id, fullPlayer.archetype);
+      const promo = await resolvePromoPlayerState(
+        walletAddress,
+        fullPlayer,
+        playerGears ?? createDefaultGears(fullPlayer.archetype),
+        personalBurn,
+      );
+      fullPlayer = promo.player;
 
       setPlayer(fullPlayer);
-      setGears(playerGears ?? createDefaultGears(fullPlayer.archetype));
+      setGears(promo.gears);
       setGlobalBurnTotal(burnTotal);
       setNeedsNewPlayer(false);
       setNeedsArchetypeSelection(false);

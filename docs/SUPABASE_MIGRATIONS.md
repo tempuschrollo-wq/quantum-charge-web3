@@ -35,6 +35,7 @@ Tips: rename tab sebelum Run, misalnya `004 dungeon sessions`.
 | 16 | `015_dungeon_session_token.sql` | HMAC session token anti-RPC script |
 | 17 | `016_onchain_quc.sql` | USDC battle pass, QUC deposit/withdraw ledger |
 | 18 | `017_player_progress_sync.sql` | Monster Fields persist, normalize level/exp |
+| 19 | `018_promo_wallets.sql` | Promo/ad wallets — battle pass + gear Lv10 |
 
 ### Cara run (sama setiap langkah)
 
@@ -160,6 +161,23 @@ ORDER BY 1;
 ```
 
 Harus: kolom `total_mob_kills` + 2 fungsi.
+
+### Setelah 018
+
+```sql
+SELECT to_regclass('public.promo_wallets') IS NOT NULL AS has_promo_wallets;
+
+SELECT routine_name FROM information_schema.routines
+WHERE routine_schema = 'public' AND routine_name = 'sync_promo_wallet_perks';
+```
+
+Tambah wallet iklan:
+
+```sql
+INSERT INTO promo_wallets (wallet_address, note)
+VALUES ('PhantomWalletAddressHere', 'TikTok ad demo')
+ON CONFLICT (wallet_address) DO NOTHING;
+```
 
 ---
 

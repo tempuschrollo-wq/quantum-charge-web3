@@ -2790,3 +2790,107 @@
 .character-page .gear-loadout {
   padding: var(--qc-space-4) !important;
 }
+
+/* ─── Mobile / low-end phones ─────────────────────────────────────────────── */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wallet-connect-mobile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.wallet-connect-mobile__phantom {
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.75rem !important;
+  width: 100% !important;
+  text-decoration: none !important;
+  font-weight: 600 !important;
+}
+
+.wallet-connect-mobile__fallback {
+  width: 100% !important;
+}
+
+.wallet-connect-mobile__hint {
+  margin: 0;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: var(--qc-text-muted);
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .game-shell {
+    min-height: 100dvh;
+  }
+
+  .game-shell__content {
+    padding: var(--qc-space-3) !important;
+    padding-bottom: calc(var(--qc-space-3) + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .game-topbar {
+    padding: 0.5rem 0.65rem !important;
+    gap: 0.35rem !important;
+  }
+
+  .game-sidebar__link {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0.45rem 0.55rem !important;
+  }
+
+  .wallet-adapter-button {
+    min-height: 2.75rem !important;
+    font-size: 0.8125rem !important;
+    padding: 0 0.75rem !important;
+  }
+
+  .wallet-adapter-modal-wrapper {
+    align-items: flex-end !important;
+  }
+
+  .wallet-adapter-modal-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    border-radius: var(--qc-radius-md) var(--qc-radius-md) 0 0 !important;
+  }
+
+  .qc-page__grid--2,
+  .qc-page__grid--2-equal {
+    grid-template-columns: 1fr !important;
+  }
+
+  .monster-fields-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  .wallet-field__input {
+    font-size: 16px !important; /* prevent iOS zoom on focus */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -26,5 +26,6 @@ export {
   fetchDungeonStats,
 } from './dungeon';
 export type { SpdRunEndInput } from './dungeon';
-export { fetchEnergyStatus, mapEnergyStatus } from './energy';
+export { syncPromoWalletInDb } from './promo';
+export type { PromoSyncResult } from './promo';
 export { fetchPlayerPotions, buyPotionPackInDb } from './potion';
