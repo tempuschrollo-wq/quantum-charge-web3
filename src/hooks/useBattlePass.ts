@@ -9,6 +9,7 @@ import {
 import { getBattlePassHero } from '@/lib/characters/heroSkins';
 import { isMerchantWalletConfigured, isPaymentsLive } from '@/lib/solana/config';
 import { isSupabaseConfigured } from '@/lib/supabase';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { usePlayerStore } from '@/stores/playerStore';
 import { BASE_MAX_ENERGY } from '@/types/energy';
 
@@ -25,11 +26,8 @@ export function useBattlePass() {
   const hero = getBattlePassHero();
   const owned = Boolean(player?.battlePassOwned);
   const paymentsLive = isPaymentsLive();
-  const canPurchase =
-    owned ||
-    isOfflineMode ||
-    !isSupabaseConfigured ||
-    (paymentsLive && Boolean(publicKey && sendTransaction));
+  const walletReady = Boolean(publicKey && sendTransaction);
+  const canPurchase = owned || isOfflineMode || !isSupabaseConfigured || (paymentsLive && walletReady);
 
   const purchase = useCallback(async () => {
     if (!player) {
@@ -128,5 +126,8 @@ export function useBattlePass() {
     energyBonus: BATTLE_PASS_ENERGY_BONUS,
     maxEnergy: BASE_MAX_ENERGY + BATTLE_PASS_ENERGY_BONUS,
     paymentsLive,
+    walletReady,
+    isOfflineMode,
+    supabaseConfigured: isSupabaseConfigured,
   };
 }

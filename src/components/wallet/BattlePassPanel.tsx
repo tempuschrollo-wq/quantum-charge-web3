@@ -15,6 +15,9 @@ export function BattlePassPanel() {
     energyBonus,
     maxEnergy,
     paymentsLive,
+    walletReady,
+    isOfflineMode,
+    supabaseConfigured,
   } = useBattlePass();
 
   if (!hero) return null;
@@ -51,16 +54,27 @@ export function BattlePassPanel() {
             ) : (
               <Button
                 variant="primary"
-                disabled={isProcessing || !canPurchase}
+                disabled={isProcessing || (!paymentsLive && supabaseConfigured && !isOfflineMode)}
                 onClick={() => purchase()}
               >
-                {isProcessing ? 'Processing…' : `Unlock for $${usdPrice} USDC`}
+                {isProcessing
+                  ? 'Processing…'
+                  : !paymentsLive && supabaseConfigured && !isOfflineMode
+                    ? 'USDC checkout unavailable'
+                    : !walletReady && paymentsLive
+                      ? 'Connect wallet to unlock'
+                      : `Unlock for $${usdPrice} USDC`}
               </Button>
             )}
-            {!owned && !canPurchase && paymentsLive && (
-              <p className="battle-pass-panel__hint">Connect your game wallet to pay with USDC.</p>
+            {!owned && paymentsLive && !walletReady && (
+              <p className="battle-pass-panel__hint">
+                Connect the same Phantom wallet you used to create your character.
+              </p>
             )}
-            {!owned && !paymentsLive && (
+            {!owned && !canPurchase && paymentsLive && walletReady && (
+              <p className="battle-pass-panel__hint">Ready — tap the button above to pay with USDC.</p>
+            )}
+            {!owned && !paymentsLive && supabaseConfigured && !isOfflineMode && (
               <p className="battle-pass-panel__hint">USDC checkout not configured on this server.</p>
             )}
           </div>

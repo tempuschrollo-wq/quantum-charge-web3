@@ -1,0 +1,64 @@
+# VPS deploy & `.env` checklist
+
+`VITE_*` variables are **baked at build time**. Editing `.env` without `npm run build` does nothing on the live site.
+
+## 1. SSH to VPS
+
+```bash
+ssh quantumcharge@103.93.135.68
+cd ~/quantum-charge
+```
+
+## 2. Pull latest code
+
+```bash
+git pull origin main
+```
+
+## 3. `.env` must contain (copy from `.env.example`)
+
+```env
+VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+VITE_SUPABASE_ANON_KEY=eyJ...your-anon-key
+
+VITE_SOLANA_NETWORK=mainnet-beta
+
+VITE_MERCHANT_WALLET_ADDRESS=9sYxpknJuyoHLXDTG5U2BxZTP4PQEEXjWUiKM4s1u9Xa
+VITE_GAME_TREASURY_WALLET=9hxb2nt6FGBtPpuNRYiyjtMz2CUdDZrA8w5U1GdZGunZ
+VITE_QUC_MINT=4ba5BSyeqrE7fyaw7BNKVJnLzWyc35BzHxCdmRPipump
+VITE_QUC_DECIMALS=6
+
+VITE_PROMO_WALLETS_FULL=8dSbJ2Xx5j6yfuYXqyaSsXss7ZAnMT5MTi3Keq8ALXVH,9sYxpknJuyoHLXDTG5U2BxZTP4PQEEXjWUiKM4s1u9Xa
+VITE_PROMO_WALLETS_STARTER=CEcoT2vURsZm77owY94PeFo3CfJFoD68h372wzfZvJKG
+```
+
+**Do not use** `NEXT_PUBLIC_*` keys — this app is Vite and only reads `VITE_*`.
+
+## 4. Verify env + build
+
+```bash
+bash scripts/vps-env-check.sh
+npm run build
+sudo systemctl reload nginx
+```
+
+## 5. Supabase migrations (required for buy hero / battle pass / deposit)
+
+Run in SQL Editor, in order: `011b`, `016`, `017`, `018`, `019`  
+See `docs/SUPABASE_MIGRATIONS.md`.
+
+## 6. Quick live-site sanity check
+
+After deploy, Hero Gallery should show **$5 USDC** (not $QUC).  
+Battle Pass should show **$10 USDC**.  
+Wallet should show **Phantom wallet $QUC** + deposit form (not "Phase 2 / Anchor").
+
+## Troubleshooting purchases
+
+| Symptom | Likely cause |
+|---------|----------------|
+| Button greyed out / cannot click | Old build, or no USDC in Phantom (need ~5 USDC per hero) |
+| "USDC checkout not configured" | `VITE_MERCHANT_WALLET_ADDRESS` missing at **build** time |
+| "Database RPC not found" | Migration `011b` or `016` not run on Supabase |
+| "Connected wallet must match" | Phantom wallet ≠ wallet used to create character |
+| Promo wallet still asked to pay | Migration `019` not run + rebuild without `VITE_PROMO_WALLETS_*` |

@@ -38,16 +38,20 @@ export function HeroShopPage() {
         paymentsLive ? (
           <p className="hero-shop-page__balance">
             Wallet USDC: {walletConnected ? usdcBalance.toFixed(2) : 'connect wallet'}
+            {!walletConnected && ' · tap Connect Wallet (top bar)'}
           </p>
-        ) : undefined
+        ) : (
+          <p className="hero-shop-page__balance hero-shop-page__balance--warn">
+            USDC shop not configured — rebuild with VITE_MERCHANT_WALLET_ADDRESS
+          </p>
+        )
       }
     >
       <div className="hero-shop-grid">
         {availableSkins.map((skin) => {
           const owned = (player.ownedPremiumSkins ?? []).includes(skin.id);
           const equipped = equippedSkinId === skin.id;
-          const locked =
-            !owned && paymentsLive && (!walletConnected || !canAffordPremium) && !equipped;
+          const needsUsdc = !owned && paymentsLive && walletConnected && !canAffordPremium;
           const arch = getArchetype(skin.archetype);
 
           return (
@@ -69,10 +73,18 @@ export function HeroShopPage() {
                 <p className="hero-shop-card__price">
                   {owned ? 'Owned · permanent' : `$${PREMIUM_HERO_USDC_COST} USDC`}
                 </p>
+                {!owned && paymentsLive && !walletConnected && (
+                  <p className="hero-shop-card__hint">Connect wallet to pay with USDC.</p>
+                )}
+                {needsUsdc && (
+                  <p className="hero-shop-card__hint">
+                    Need {PREMIUM_HERO_USDC_COST} USDC in wallet (have {usdcBalance.toFixed(2)}).
+                  </p>
+                )}
                 <Button
                   variant={equipped ? 'default' : 'primary'}
                   className="hero-shop-card__btn"
-                  disabled={isProcessing || equipped || locked}
+                  disabled={isProcessing || equipped}
                   onClick={() => purchaseAndEquip(skin.id)}
                 >
                   {equipped ? 'Equipped' : owned ? 'Equip' : 'Unlock & equip'}
