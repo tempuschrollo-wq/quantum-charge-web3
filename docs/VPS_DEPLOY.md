@@ -23,6 +23,9 @@ VITE_SUPABASE_ANON_KEY=eyJ...your-anon-key
 
 VITE_SOLANA_NETWORK=mainnet-beta
 
+# Solana RPC — REQUIRED for deposits & USDC checkout (see docs/HELIUS_RPC_SETUP.md)
+VITE_SOLANA_RPC_URL=https://mainnet.helius-rpc.com/?api-key=PASTE_HELIUS_API_KEY_HERE
+
 VITE_MERCHANT_WALLET_ADDRESS=9sYxpknJuyoHLXDTG5U2BxZTP4PQEEXjWUiKM4s1u9Xa
 VITE_GAME_TREASURY_WALLET=9hxb2nt6FGBtPpuNRYiyjtMz2CUdDZrA8w5U1GdZGunZ
 VITE_QUC_MINT=4ba5BSyeqrE7fyaw7BNKVJnLzWyc35BzHxCdmRPipump
@@ -42,6 +45,8 @@ npm run build
 sudo systemctl reload nginx
 ```
 
+**Helius API key (first time):** follow **`docs/HELIUS_RPC_SETUP.md`** — signup → copy UUID key → paste into `VITE_SOLANA_RPC_URL` → rebuild.
+
 ## 5. Supabase migrations (required for buy hero / battle pass / deposit)
 
 Run in SQL Editor, in order: `011b`, `016`, `017`, `018`, `019`  
@@ -57,7 +62,8 @@ Wallet should show **Phantom wallet $QUC** + deposit form (not "Phase 2 / Anchor
 
 | Symptom | Likely cause |
 |---------|----------------|
-| Button greyed out / cannot click | Old build, or no USDC in Phantom (need ~5 USDC per hero) |
+| `Solana RPC blocked (403)` / deposit fails | No Helius key in `.env`, or `npm run build` not run after editing `.env` |
+| `npm run build` fails on VPS | Pull latest `main` (TS fix in `rpcConnection.ts`), then rebuild |
 | "USDC checkout not configured" | `VITE_MERCHANT_WALLET_ADDRESS` missing at **build** time |
 | "Database RPC not found" | Migration `011b` or `016` not run on Supabase |
 | "Connected wallet must match" | Phantom wallet ≠ wallet used to create character |

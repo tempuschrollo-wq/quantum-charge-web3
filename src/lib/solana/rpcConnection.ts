@@ -28,7 +28,7 @@ export function getSolanaRpcEndpoint(): string {
 }
 
 export function createFailoverFetch(endpoints: string[]): typeof fetch {
-  return async (input, init) => {
+  return async (_input, init) => {
     let lastResponse: Response | undefined;
 
     for (const endpoint of endpoints) {
