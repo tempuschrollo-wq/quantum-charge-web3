@@ -3,6 +3,7 @@ import {
   createTransferInstruction,
   getAssociatedTokenAddressSync,
   TOKEN_2022_PROGRAM_ID,
+  TOKEN_PROGRAM_ID,
 } from '@solana/spl-token';
 import type { Connection, PublicKey, TransactionSignature } from '@solana/web3.js';
 import { Transaction } from '@solana/web3.js';
@@ -31,19 +32,25 @@ export async function fetchQucBalance(
   if (!isQucOnchainLive()) return 0;
 
   const mint = getQucMint();
-  try {
-    const accounts = await connection.getParsedTokenAccountsByOwner(owner, { mint });
-    let total = 0;
-    for (const { account } of accounts.value) {
-      const parsed = account.data as {
-        parsed?: { info?: { tokenAmount?: { uiAmount?: number | null } } };
-      };
-      const ui = parsed.parsed?.info?.tokenAmount?.uiAmount;
-      if (typeof ui === 'number' && ui > 0) total += ui;
+  const mintStr = mint.toBase58();
+
+  // Pump.fun $QUC uses Token-2022 — some RPCs miss balances when only filtering by mint.
+  for (const programId of [TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID]) {
+    try {
+      const accounts = await connection.getParsedTokenAccountsByOwner(owner, { programId });
+      let total = 0;
+      for (const { account } of accounts.value) {
+        const parsed = account.data as {
+          parsed?: { info?: { mint?: string; tokenAmount?: { uiAmount?: number | null } } };
+        };
+        if (parsed.parsed?.info?.mint !== mintStr) continue;
+        const ui = parsed.parsed?.info?.tokenAmount?.uiAmount;
+        if (typeof ui === 'number' && ui > 0) total += ui;
+      }
+      if (total > 0) return total;
+    } catch {
+      // try next program / ATA fallback
     }
-    if (total > 0) return total;
-  } catch {
-    // fall through to ATA lookup
   }
 
   const ata = getAssociatedTokenAddressSync(mint, owner, false, TOKEN_2022_PROGRAM_ID);

@@ -40,6 +40,13 @@ for key in "${required[@]}"; do
   fi
 done
 
+echo "--- RPC ---"
+rpc=$(grep '^VITE_SOLANA_RPC_URL=' .env | cut -d= -f2- | tr -d '\r')
+if [[ -z "$rpc" ]]; then
+  echo "WARN: VITE_SOLANA_RPC_URL empty — app uses public fallbacks (may be slow)"
+else
+  echo "OK: VITE_SOLANA_RPC_URL set"
+fi
 echo
 echo "--- Optional promo wallets ---"
 grep -E '^VITE_PROMO_WALLETS' .env || echo "(none — add VITE_PROMO_WALLETS_FULL / STARTER for ad demos)"

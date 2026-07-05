@@ -2,6 +2,7 @@ import { HeroPortraitImage } from '@/components/character/HeroPortraitImage';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Panel';
 import { useBattlePass } from '@/hooks/useBattlePass';
+import { useUsdcBalance } from '@/hooks/useUsdcBalance';
 
 export function BattlePassPanel() {
   const {
@@ -19,6 +20,8 @@ export function BattlePassPanel() {
     isOfflineMode,
     supabaseConfigured,
   } = useBattlePass();
+  const { usdcBalance, walletConnected, isLoadingBalance } = useUsdcBalance();
+  const canAffordUsdc = usdcBalance >= usdPrice;
 
   if (!hero) return null;
 
@@ -31,8 +34,24 @@ export function BattlePassPanel() {
 
         <div className="battle-pass-panel__details">
           <p className="battle-pass-panel__lead">
-            One-time unlock — <strong>${usdPrice} USDC</strong> to the shop wallet (not in-game $QUC).
+            One-time unlock — <strong>${usdPrice} USDC</strong> from Phantom (not in-game $QUC).
           </p>
+          {paymentsLive && !owned && (
+            <p className="battle-pass-panel__hint">
+              Phantom USDC:{' '}
+              {!walletConnected
+                ? 'connect wallet first'
+                : isLoadingBalance
+                  ? '…'
+                  : `${usdcBalance.toFixed(2)} USDC`}
+              {walletConnected && !isLoadingBalance && !canAffordUsdc && (
+                <>
+                  {' '}
+                  — need at least ${usdPrice} USDC in Phantom.
+                </>
+              )}
+            </p>
+          )}
 
           <ul className="battle-pass-panel__perks">
             <li>

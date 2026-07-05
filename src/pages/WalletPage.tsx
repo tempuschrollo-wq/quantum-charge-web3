@@ -124,6 +124,13 @@ export function WalletPage() {
                 credits your in-game balance.
               </p>
 
+              {player && !isLoadingOnchain && !onchainReady && (
+                <p className="wallet-balance__hint wallet-balance__hint--warn">
+                  Phantom $QUC is 0. Send $QUC from Pump.fun to Phantom first (see guide below),
+                  then refresh this page.
+                </p>
+              )}
+
               <div className="wallet-actions wallet-actions--form">
                 <label className="wallet-field">
                   <span>Deposit amount ($QUC)</span>
@@ -142,6 +149,11 @@ export function WalletPage() {
                     variant="primary"
                     disabled={!player || isDepositing || !depositAmount}
                     onClick={handleDeposit}
+                    title={
+                      !depositAmount
+                        ? 'Enter a $QUC amount from Phantom, or use Deposit all'
+                        : undefined
+                    }
                   >
                     {isDepositing ? 'Depositing…' : 'Deposit $QUC'}
                   </Button>

@@ -19,11 +19,11 @@ export function WalletConnectButton() {
           className="wallet-adapter-button wallet-connect-mobile__phantom"
           rel="noopener noreferrer"
         >
-          Buka di Phantom
+          Open in Phantom
         </a>
         <WalletMultiButton className="wallet-connect-mobile__fallback" />
         <p className="wallet-connect-mobile__hint">
-          Di HP, tap &quot;Buka di Phantom&quot; lalu connect wallet di browser dalam aplikasi Phantom.
+          On mobile, tap &quot;Open in Phantom&quot; then connect inside Phantom&apos;s in-app browser.
         </p>
       </div>
     );
