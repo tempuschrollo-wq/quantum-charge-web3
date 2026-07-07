@@ -262,15 +262,16 @@ export function DungeonPage() {
         onSelectGate={setSelectedDungeonLevel}
         onEnterField={() => void handleEnter()}
         enterLabel="Enter quantum dungeon"
+        heroPanel={
+          player && dungeonHeroes.length > 0 ? (
+            <DungeonHeroPicker
+              heroes={dungeonHeroes}
+              selectedId={selectedRunHeroId}
+              onSelect={setSelectedRunHeroId}
+            />
+          ) : null
+        }
       />
-
-      {player && dungeonHeroes.length > 0 && (
-        <DungeonHeroPicker
-          heroes={dungeonHeroes}
-          selectedId={selectedRunHeroId}
-          onSelect={setSelectedRunHeroId}
-        />
-      )}
 
       {player && (
         <DungeonRunSupplies

@@ -346,6 +346,7 @@ public class GameScene extends PixelScene {
 		hero = new HeroSprite();
 		hero.place( Dungeon.hero.pos );
 		hero.updateArmor();
+		QuantumCharge.applyHeroAppearance(hero);
 		mobs.add( hero );
 		
 		for (Mob mob : Dungeon.level.mobs) {

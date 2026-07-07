@@ -463,9 +463,16 @@ public class WebPlatformSupport extends PlatformSupport {
 		if (spdClass == null) {
 			spdClass = "WARRIOR";
 		}
+		String spdDisplayClass = readInitString("spdDisplayClass");
+		if (spdDisplayClass == null) {
+			spdDisplayClass = spdClass;
+		}
 		QuantumChargeSession.applyInit(
 				archetype,
 				spdClass,
+				spdDisplayClass,
+				readInitString("heroGender"),
+				readInitString("runHeroSkinId"),
 				readInitBool("premiumUnlocked"),
 				readInitBool("usePremium"),
 				readInitString("premiumSkinId"),

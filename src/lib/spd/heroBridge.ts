@@ -1,7 +1,11 @@
 import type { ActiveArchetypeId } from '@/types/archetype';
+import type { CharacterGender } from '@/types/character';
 
 /** SPD hero classes used in Quantum Charge embed */
 export type SpdHeroClass = 'WARRIOR' | 'HUNTRESS' | 'MAGE';
+
+/** SPD sprite sheets for appearance (may differ from gameplay class for gender) */
+export type SpdDisplayClass = SpdHeroClass | 'DUELIST' | 'CLERIC';
 
 /** Flagship premium hero per archetype (shown locked until purchased) */
 export const SPD_PREMIUM_HERO_IDS: Record<ActiveArchetypeId, string> = {
@@ -25,6 +29,16 @@ export const ARCHETYPE_TO_SPD_CLASS: Record<ActiveArchetypeId, SpdHeroClass> = {
 
 export function spdClassForArchetype(archetype: ActiveArchetypeId): SpdHeroClass {
   return ARCHETYPE_TO_SPD_CLASS[archetype];
+}
+
+/** In-game sprite — female fighters use Duelist art, female mages use Cleric art */
+export function spdDisplayClassForHero(
+  archetype: ActiveArchetypeId,
+  gender: CharacterGender,
+): SpdDisplayClass {
+  if (archetype === 'archer') return 'HUNTRESS';
+  if (archetype === 'mage') return gender === 'female' ? 'CLERIC' : 'MAGE';
+  return gender === 'female' ? 'DUELIST' : 'WARRIOR';
 }
 
 export function isPremiumUnlockedForArchetype(

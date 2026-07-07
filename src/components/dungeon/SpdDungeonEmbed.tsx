@@ -108,6 +108,8 @@ export function SpdDungeonEmbed({
       targetDepth,
       archetype: runHero.archetype,
       spdClass: runHero.spdClass,
+      spdDisplayClass: runHero.spdDisplayClass,
+      heroGender: runHero.heroGender,
       ownedPremiumSkins: owned,
       premiumUnlocked: runHero.premiumUnlocked,
       premiumSkinId: runHero.premiumSkinId,

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { AvailableDungeon } from '@/types/dungeon';
 import type { EnergyStatus } from '@/types/energy';
 import type { DungeonStats } from '@/types/dungeon';
@@ -20,6 +21,7 @@ interface DungeonLobbyProps {
   onSelectGate: (level: number) => void;
   onEnterField: () => void;
   enterLabel?: string;
+  heroPanel?: ReactNode;
 }
 
 export function DungeonLobby({
@@ -36,6 +38,7 @@ export function DungeonLobby({
   onSelectGate,
   onEnterField,
   enterLabel = 'Enter dungeon',
+  heroPanel,
 }: DungeonLobbyProps) {
   const selected = dungeons.find((d) => d.dungeonLevel === selectedGate) ?? dungeons[0];
   const gateReady =
@@ -134,34 +137,38 @@ export function DungeonLobby({
         </Button>
       </div>
 
-      <div className="dungeon-lobby__gates">
-        <p className="dungeon-lobby__gates-title">Select gate · $QUC reward range</p>
-        <div className="dungeon-lobby__gate-grid">
-          {dungeons.map((d) => (
-            <button
-              key={d.dungeonLevel}
-              type="button"
-              disabled={!d.isUnlocked}
-              className={`dungeon-gate-card ${d.isUnlocked ? '' : 'dungeon-gate-card--locked'} ${
-                selectedGate === d.dungeonLevel ? 'dungeon-gate-card--selected' : ''
-              }`}
-              onClick={() => d.isUnlocked && onSelectGate(d.dungeonLevel)}
-              aria-pressed={selectedGate === d.dungeonLevel}
-            >
-              <p className="dungeon-gate-card__name">
-                D{d.dungeonLevel} · {d.name}
-              </p>
-              <p className="dungeon-gate-card__diff">{d.difficulty}</p>
-              <p className="dungeon-gate-card__reward">
-                <QucIcon size={16} />
-                {formatRewardRange(d.qucClearMin, d.qucClearMax)}
-              </p>
-              <p className="dungeon-gate-card__req">
-                Gear Lv.{d.minGearLevel}+ · Depth {d.targetDepth ?? '—'}
-              </p>
-            </button>
-          ))}
+      <div className="dungeon-lobby__setup-row">
+        <div className="dungeon-lobby__gates">
+          <p className="dungeon-lobby__gates-title">Select gate · $QUC reward range</p>
+          <div className="dungeon-lobby__gate-grid">
+            {dungeons.map((d) => (
+              <button
+                key={d.dungeonLevel}
+                type="button"
+                disabled={!d.isUnlocked}
+                className={`dungeon-gate-card ${d.isUnlocked ? '' : 'dungeon-gate-card--locked'} ${
+                  selectedGate === d.dungeonLevel ? 'dungeon-gate-card--selected' : ''
+                }`}
+                onClick={() => d.isUnlocked && onSelectGate(d.dungeonLevel)}
+                aria-pressed={selectedGate === d.dungeonLevel}
+              >
+                <p className="dungeon-gate-card__name">
+                  D{d.dungeonLevel} · {d.name}
+                </p>
+                <p className="dungeon-gate-card__diff">{d.difficulty}</p>
+                <p className="dungeon-gate-card__reward">
+                  <QucIcon size={16} />
+                  {formatRewardRange(d.qucClearMin, d.qucClearMax)}
+                </p>
+                <p className="dungeon-gate-card__req">
+                  Gear Lv.{d.minGearLevel}+ · Depth {d.targetDepth ?? '—'}
+                </p>
+              </button>
+            ))}
+          </div>
         </div>
+
+        {heroPanel ? <div className="dungeon-lobby__hero-panel">{heroPanel}</div> : null}
       </div>
 
       {stats && (

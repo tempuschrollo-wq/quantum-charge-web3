@@ -2,6 +2,7 @@
 
 import type { ActiveArchetypeId } from '@/types/archetype';
 import type { SpdHeroClass } from '@/lib/spd/heroBridge';
+import type { SpdDisplayClass } from '@/lib/spd/heroBridge';
 
 export const SPD_MESSAGE_SOURCE = 'quantum-charge-spd' as const;
 export const SPD_MESSAGE_TARGET = 'quantum-charge-spd' as const;
@@ -32,6 +33,8 @@ export interface SpdInitPayload {
   targetDepth: number;
   archetype: ActiveArchetypeId;
   spdClass: SpdHeroClass;
+  spdDisplayClass: SpdDisplayClass;
+  heroGender: 'male' | 'female';
   ownedPremiumSkins: string[];
   premiumUnlocked: boolean;
   premiumSkinId: string | null;

@@ -15,7 +15,7 @@ export function DungeonHeroPicker({ heroes, selectedId, onSelect }: DungeonHeroP
     <div className="dungeon-hero-picker qc-panel">
       <p className="dungeon-hero-picker__title">Choose your hero for this run</p>
       <p className="dungeon-hero-picker__hint">
-        Pick any hero you own — Andre, Maria, Julio, and others change your SPD class and stats.
+        Pick any hero you own — class and gender match in-game (Maria = Huntress, Roxxy = Mage, etc.).
       </p>
       <div className="dungeon-hero-picker__grid">
         {heroes.map((skin) => {

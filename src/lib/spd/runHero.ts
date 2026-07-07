@@ -5,7 +5,7 @@ import {
   getSelectableUnlockedHeroes,
 } from '@/lib/characters/heroSkins';
 import type { SpdHeroClass } from '@/lib/spd/heroBridge';
-import { spdClassForArchetype } from '@/lib/spd/heroBridge';
+import { spdClassForArchetype, spdDisplayClassForHero } from '@/lib/spd/heroBridge';
 import type { ActiveArchetypeId } from '@/types/archetype';
 import type { Player } from '@/types';
 
@@ -13,6 +13,8 @@ export interface SpdRunHeroConfig {
   runHeroSkinId: string;
   archetype: ActiveArchetypeId;
   spdClass: SpdHeroClass;
+  spdDisplayClass: SpdHeroClass | 'DUELIST' | 'CLERIC';
+  heroGender: HeroSkin['gender'];
   heroSkinId: string;
   premiumSkinId: string | null;
   premiumUnlocked: boolean;
@@ -78,6 +80,8 @@ export function resolveSpdRunHero(
     runHeroSkinId: skin.id,
     archetype,
     spdClass: spdClassForArchetype(archetype),
+    spdDisplayClass: spdDisplayClassForHero(archetype, skin.gender),
+    heroGender: skin.gender,
     heroSkinId: skin.id,
     premiumSkinId: isPremium ? skin.id : null,
     premiumUnlocked: ownedPremium,

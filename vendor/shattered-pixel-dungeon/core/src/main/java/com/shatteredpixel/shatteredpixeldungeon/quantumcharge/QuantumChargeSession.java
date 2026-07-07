@@ -10,6 +10,9 @@ public final class QuantumChargeSession {
 
 	public String archetype = "fighter";
 	public HeroClass spdClass = HeroClass.WARRIOR;
+	public HeroClass spdDisplayClass = HeroClass.WARRIOR;
+	public String heroGender = "male";
+	public String runHeroSkinId;
 	public boolean premiumUnlocked;
 	public boolean usePremium;
 	public String premiumSkinId;
@@ -34,6 +37,9 @@ public final class QuantumChargeSession {
 	public static void applyInit(
 			String archetype,
 			String spdClassName,
+			String spdDisplayClassName,
+			String heroGender,
+			String runHeroSkinId,
 			boolean premiumUnlocked,
 			boolean usePremium,
 			String premiumSkinId,
@@ -48,6 +54,9 @@ public final class QuantumChargeSession {
 		QuantumChargeSession s = get();
 		s.archetype = archetype != null ? archetype : "fighter";
 		s.spdClass = parseClass(spdClassName);
+		s.spdDisplayClass = parseClass(spdDisplayClassName, s.spdClass);
+		s.heroGender = heroGender != null ? heroGender : "male";
+		s.runHeroSkinId = runHeroSkinId;
 		s.premiumUnlocked = premiumUnlocked;
 		s.usePremium = usePremium;
 		s.premiumSkinId = premiumSkinId;
@@ -62,13 +71,17 @@ public final class QuantumChargeSession {
 	}
 
 	private static HeroClass parseClass(String name) {
+		return parseClass(name, HeroClass.WARRIOR);
+	}
+
+	private static HeroClass parseClass(String name, HeroClass fallback) {
 		if (name == null) {
-			return HeroClass.WARRIOR;
+			return fallback;
 		}
 		try {
 			return HeroClass.valueOf(name);
 		} catch (IllegalArgumentException e) {
-			return HeroClass.WARRIOR;
+			return fallback;
 		}
 	}
 
