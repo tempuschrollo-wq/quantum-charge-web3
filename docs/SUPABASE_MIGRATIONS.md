@@ -41,6 +41,7 @@ Tips: rename tab sebelum Run, misalnya `004 dungeon sessions`.
 | 22 | `021_leaderboard_season1_dates.sql` | Season 1 end date |
 | 23 | `022_leaderboard_top10_2m.sql` | Top 10 prizes · 2M $QUC pool (superseded by 023) |
 | 24 | `023_leaderboard_top20_10m.sql` | **Top 20 prizes · 10M $QUC pool (5M per track)** |
+| 25 | `024_leaderboard_season1_extend_aug17.sql` | **Season 1 extended to 17 Aug 2026** |
 
 ### Cara run (sama setiap langkah)
 
