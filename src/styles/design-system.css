@@ -3856,3 +3856,125 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ─── Standalone whitepaper route (/whitepaper) ───────────────────────────── */
+.whitepaper-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #f9fafb;
+  color: #111827;
+}
+
+.whitepaper-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #e5e7eb;
+  background: #fff;
+}
+
+.whitepaper-page__logo {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #111827;
+  text-decoration: none;
+}
+
+.whitepaper-page__logo:hover {
+  color: #0f766e;
+}
+
+.whitepaper-page__subtitle {
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+  color: #6b7280;
+}
+
+.whitepaper-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.whitepaper-page__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.whitepaper-page__btn--primary {
+  background: #0f766e;
+  color: #fff;
+}
+
+.whitepaper-page__btn--primary:hover {
+  background: #0d9488;
+}
+
+.whitepaper-page__btn--ghost {
+  background: #fff;
+  color: #374151;
+  border-color: #d1d5db;
+}
+
+.whitepaper-page__btn--ghost:hover {
+  background: #f3f4f6;
+}
+
+.whitepaper-page__main {
+  flex: 1;
+  padding: 1rem;
+  min-height: 0;
+}
+
+.whitepaper-page__viewer {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - 5.5rem);
+  min-height: 480px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.whitepaper-page__fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 320px;
+  padding: 2rem;
+  text-align: center;
+  color: #374151;
+}
+
+@media (max-width: 640px) {
+  .whitepaper-page__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .whitepaper-page__actions {
+    width: 100%;
+  }
+
+  .whitepaper-page__btn {
+    flex: 1;
+  }
+
+  .whitepaper-page__viewer {
+    height: calc(100dvh - 8rem);
+  }
+}
