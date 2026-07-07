@@ -28,7 +28,7 @@ const STEPS = [
     title: 'Connect the same Phantom wallet in the game',
     image: '/tutorials/quc-deposit/step-03-connect-phantom.png',
     body: [
-      'On mobile, tap Open in Phantom first, then connect inside Phantom’s in-app browser.',
+      'Open Quantum Charge inside the Phantom app (tap Open in Phantom on the banner), then tap Connect Wallet.',
       'On desktop, use the Connect Wallet button and pick Phantom.',
       'Important: use the same wallet address you used when creating your character. A different wallet means a different game account.',
     ],

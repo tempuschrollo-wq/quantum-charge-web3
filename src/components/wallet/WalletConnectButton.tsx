@@ -1,31 +1,26 @@
 import { useWallet } from '@solana/wallet-adapter-react';
 import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
-import {
-  getPhantomBrowseUrl,
-  isMobileDevice,
-  isPhantomInjected,
-} from '@/lib/wallet/mobile';
+import { usePhantomReady } from '@/hooks/usePhantomReady';
+import { getPhantomBrowseUrl, isMobileDevice } from '@/lib/wallet/mobile';
 
 export function WalletConnectButton() {
   const { connected } = useWallet();
   const mobile = isMobileDevice();
-  const phantomReady = isPhantomInjected();
+  const phantomReady = usePhantomReady();
 
-  if (mobile && !phantomReady && !connected) {
+  if (connected || phantomReady) {
+    return <WalletMultiButton />;
+  }
+
+  if (mobile) {
     return (
-      <div className="wallet-connect-mobile">
-        <a
-          href={getPhantomBrowseUrl()}
-          className="wallet-adapter-button wallet-connect-mobile__phantom"
-          rel="noopener noreferrer"
-        >
-          Open in Phantom
-        </a>
-        <WalletMultiButton className="wallet-connect-mobile__fallback" />
-        <p className="wallet-connect-mobile__hint">
-          On mobile, tap &quot;Open in Phantom&quot; then connect inside Phantom&apos;s in-app browser.
-        </p>
-      </div>
+      <a
+        href={getPhantomBrowseUrl()}
+        className="wallet-adapter-button wallet-connect-mobile__phantom wallet-connect-mobile__phantom--solo"
+        rel="noopener noreferrer"
+      >
+        Open in Phantom
+      </a>
     );
   }
 
