@@ -14,7 +14,18 @@ fi
 
 echo "[build-spd] $(java -version 2>&1 | head -n 1)"
 echo "[build-spd] Compiling TeaVM web bundle (first run may take several minutes)..."
-(cd "$VENDOR" && chmod +x gradlew && ./gradlew :web:buildWebReleaseBundle --no-daemon)
+
+GRADLE_ARGS=(--no-daemon)
+if command -v free >/dev/null 2>&1; then
+  MEM_MB="$(free -m | awk '/^Mem:/{print $2}')"
+  if [[ "${MEM_MB:-0}" -lt 2048 ]]; then
+    echo "[build-spd] Low RAM (${MEM_MB}MB) — single worker, 512m heap (add 2G swap if build is killed)"
+    GRADLE_ARGS+=(--max-workers=1 -Dorg.gradle.jvmargs=-Xmx512m -XX:MaxMetaspaceSize=256m -Dfile.encoding=UTF-8)
+    export GRADLE_OPTS="${GRADLE_OPTS:--Xmx512m -XX:MaxMetaspaceSize=256m}"
+  fi
+fi
+
+(cd "$VENDOR" && chmod +x gradlew && ./gradlew :web:buildWebReleaseBundle "${GRADLE_ARGS[@]}")
 
 if [[ ! -f "$BUILD/index.html" ]]; then
   echo "[build-spd] ERROR: missing $BUILD/index.html" >&2

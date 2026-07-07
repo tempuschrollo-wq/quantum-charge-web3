@@ -53,6 +53,19 @@ sudo apt update && sudo apt install -y openjdk-17-jdk
 java -version
 ```
 
+**1 GB RAM VPS:** Gradle’s default heap is 2 GB — builds are slow and may be `Killed` without swap. One-time fix:
+
+```bash
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+free -h
+```
+
+`scripts/build-spd.sh` auto-lowers Gradle memory when total RAM &lt; 2 GB. First `build:spd` can still take **20–45 minutes** on a small VPS; later builds are faster.
+
 **Helius API key (first time):** follow **`docs/HELIUS_RPC_SETUP.md`** — signup → copy UUID key → paste into `VITE_SOLANA_RPC_URL` → rebuild.
 
 ## 5. Supabase migrations (required for buy hero / battle pass / deposit)
