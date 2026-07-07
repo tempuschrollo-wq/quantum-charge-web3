@@ -41,7 +41,16 @@ function pad(n: number): string {
   return String(n).padStart(2, '0');
 }
 
-export function CountdownDisplay({ parts }: { parts: CountdownParts }) {
+function formatSeasonEndLabel(endsAt: string): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Jakarta',
+  }).format(new Date(endsAt));
+}
+
+export function CountdownDisplay({ endsAt, parts }: { endsAt: string; parts: CountdownParts }) {
   if (parts.ended) {
     return <p className="leaderboard-countdown__ended">Season ended — rewards processing soon</p>;
   }
@@ -55,7 +64,7 @@ export function CountdownDisplay({ parts }: { parts: CountdownParts }) {
 
   return (
     <div className="leaderboard-countdown" role="timer" aria-live="polite">
-      <p className="leaderboard-countdown__label">Ends 31 Jul 2026</p>
+      <p className="leaderboard-countdown__label">Ends {formatSeasonEndLabel(endsAt)}</p>
       <div className="leaderboard-countdown__grid">
         {units.map((u) => (
           <div key={u.label} className="leaderboard-countdown__unit">

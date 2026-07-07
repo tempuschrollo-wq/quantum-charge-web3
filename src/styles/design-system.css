@@ -2546,16 +2546,18 @@
 .leaderboard-hero-banner {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: min(42vh, 320px);
   border-radius: var(--qc-radius-md);
   overflow: hidden;
   background-color: #0a0612;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center center;
   border: 1px solid var(--qc-border-subtle);
   flex-shrink: 0;
+}
+
+.leaderboard-hero-banner__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  vertical-align: middle;
 }
 
 .leaderboard-hero-banner__overlay {
@@ -2564,15 +2566,24 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: var(--qc-space-2);
+  align-items: flex-start;
   padding: var(--qc-space-3) var(--qc-space-4);
-  max-width: 52%;
+  pointer-events: none;
   background: linear-gradient(
-    90deg,
-    rgba(8, 4, 18, 0.92) 0%,
-    rgba(8, 4, 18, 0.55) 70%,
-    rgba(8, 4, 18, 0) 100%
+    180deg,
+    rgba(8, 4, 18, 0) 0%,
+    rgba(8, 4, 18, 0.05) 38%,
+    rgba(8, 4, 18, 0.55) 68%,
+    rgba(8, 4, 18, 0.9) 100%
   );
+}
+
+.leaderboard-hero-banner__spotlight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qc-space-2);
+  max-width: min(22rem, 92%);
+  pointer-events: auto;
 }
 
 .leaderboard-hero-banner__prize {
@@ -2644,28 +2655,13 @@
   color: #f87171;
 }
 
-.leaderboard-hero-banner__tracks {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  font-size: 0.8125rem;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.leaderboard-hero-banner__tracks li::before {
-  content: '◆ ';
-  color: #a78bfa;
-}
-
 .leaderboard-hero-banner__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--qc-space-2);
   margin-top: 0.25rem;
+  pointer-events: auto;
 }
 
 .leaderboard-hero-banner__gate,
@@ -2713,14 +2709,8 @@
 }
 
 @media (max-width: 900px) {
-  .leaderboard-hero-banner__overlay {
+  .leaderboard-hero-banner__spotlight {
     max-width: 100%;
-    background: linear-gradient(
-      180deg,
-      rgba(8, 4, 18, 0.1) 0%,
-      rgba(8, 4, 18, 0.75) 55%,
-      rgba(8, 4, 18, 0.95) 100%
-    );
   }
 
   .leaderboard-category__prizes {

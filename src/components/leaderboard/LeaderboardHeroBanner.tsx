@@ -38,34 +38,31 @@ export function LeaderboardHeroBanner({
   const countdown = useSeasonCountdown(seasonEndsAt);
 
   return (
-    <section
-      className="leaderboard-hero-banner"
-      style={{ backgroundImage: `url(${LEADERBOARD_HERO_BG})` }}
-      aria-label="Leaderboard prizes and countdown"
-    >
+    <section className="leaderboard-hero-banner" aria-label="Leaderboard prizes and countdown">
+      <img
+        src={LEADERBOARD_HERO_BG}
+        alt="Leaderboard Season 1"
+        className="leaderboard-hero-banner__art"
+        decoding="async"
+      />
       <div className="leaderboard-hero-banner__overlay">
         {isOfflineMode ? (
           <p className="leaderboard-hero-banner__status">Leaderboard requires live server (not demo).</p>
         ) : isLoading ? (
           <p className="leaderboard-hero-banner__status">Loading rankings…</p>
         ) : (
-          <>
+          <div className="leaderboard-hero-banner__spotlight">
             <div className="leaderboard-hero-banner__prize">
               <span className="leaderboard-hero-banner__prize-label">Total prize pool</span>
               <strong className="leaderboard-hero-banner__prize-value">{formatQuc(LEADERBOARD_POOL_TOTAL)}</strong>
               <span className="leaderboard-hero-banner__prize-detail">
                 {formatQuc(LEADERBOARD_POOL_PER_CATEGORY)} per track · Top {LEADERBOARD_PRIZE_RANK_COUNT} per
-                track · 40 winners total
+                track · 40 winners
               </span>
             </div>
 
-            {seasonEndsAt && <CountdownDisplay parts={countdown} />}
-
-            <ul className="leaderboard-hero-banner__tracks">
-              <li>Dungeon $QUC earned</li>
-              <li>Highest player level</li>
-            </ul>
-          </>
+            {seasonEndsAt && <CountdownDisplay endsAt={seasonEndsAt} parts={countdown} />}
+          </div>
         )}
 
         {hasPlayer && seasonEndsAt && !countdown.ended && (

@@ -28,9 +28,8 @@ export function LeaderboardCategoryTable({
   const meta = LEADERBOARD_CATEGORY_META[category];
 
   return (
-    <Panel title={meta.label} className="leaderboard-category">
-      <p className="leaderboard-category__hint">{meta.hint}</p>
-
+    <Panel className="leaderboard-category">
+      <p className="sr-only">{meta.label}</p>
       <div className="leaderboard-category__prizes" aria-label="Prize breakdown top 20">
         {LEADERBOARD_REWARD_TIERS.map((tier) => (
           <span key={tier.rank} className="leaderboard-category__prize">
