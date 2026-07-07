@@ -9,20 +9,18 @@ import {
 } from '@/lib/spd/messages';
 import type { Player } from '@/types';
 import type { PlayerGears } from '@/types';
-import {
-  gateTargetDepth,
-  isPremiumUnlockedForArchetype,
-  resolvePremiumSkinId,
-  spdClassForArchetype,
-} from '@/lib/spd/heroBridge';
+import { gateTargetDepth } from '@/lib/spd/heroBridge';
 import { computeSpdPowerBonuses } from '@/lib/spd/powerSync';
+import { resolveSpdRunHero } from '@/lib/spd/runHero';
 
 interface SpdDungeonEmbedProps {
   player: Player;
   gears: PlayerGears;
   dungeonLevel: number;
   sessionId?: string;
-  usePremiumHero?: boolean;
+  runHeroSkinId: string;
+  healthPotions: number;
+  manaPotions: number;
   onRunUpdate: (payload: { kills: number; gold: number; exp: number; depth: number }) => void;
   onComplete: (payload: SpdRunEndPayload) => void;
   onDeath: (payload: SpdRunEndPayload) => void;
@@ -36,7 +34,9 @@ export function SpdDungeonEmbed({
   gears,
   dungeonLevel,
   sessionId,
-  usePremiumHero = false,
+  runHeroSkinId,
+  healthPotions,
+  manaPotions,
   onRunUpdate,
   onComplete,
   onDeath,
@@ -87,35 +87,39 @@ export function SpdDungeonEmbed({
 
   const buildInitPayload = useCallback((): SpdInitPayload | null => {
     if (!player.archetype) return null;
-    const archetype = player.archetype;
+
+    const runHero = resolveSpdRunHero(player, runHeroSkinId);
+    if (!runHero) return null;
+
     const owned = player.ownedPremiumSkins ?? [];
-    const premiumUnlocked = isPremiumUnlockedForArchetype(archetype, owned);
-    const premiumSkinId = resolvePremiumSkinId(archetype, owned);
-    const usePremium = usePremiumHero && premiumUnlocked;
     const power = computeSpdPowerBonuses({
-      archetype,
+      archetype: runHero.archetype,
       baseStats: player.baseStats,
-      heroSkinId: usePremium ? premiumSkinId : player.heroSkinId,
+      heroSkinId: runHero.heroSkinId,
       gears,
       foodBuff: player.activeFoodBuff,
-      usePremium,
-      player,
+      usePremium: runHero.usePremium,
+      player: { ...player, archetype: runHero.archetype },
     });
 
     return {
       sessionId,
       dungeonLevel,
       targetDepth,
-      archetype,
-      spdClass: spdClassForArchetype(archetype),
+      archetype: runHero.archetype,
+      spdClass: runHero.spdClass,
       ownedPremiumSkins: owned,
-      premiumUnlocked,
-      premiumSkinId,
-      heroSkinId: player.heroSkinId,
-      usePremium,
+      premiumUnlocked: runHero.premiumUnlocked,
+      premiumSkinId: runHero.premiumSkinId,
+      heroSkinId: runHero.heroSkinId,
+      runHeroSkinId: runHero.runHeroSkinId,
+      usePremium: runHero.usePremium,
       power,
+      healthPotions,
+      manaPotions,
+      foodBuffId: player.activeFoodBuff?.foodId ?? null,
     };
-  }, [player, gears, sessionId, dungeonLevel, targetDepth, usePremiumHero]);
+  }, [player, gears, sessionId, dungeonLevel, targetDepth, runHeroSkinId, healthPotions, manaPotions]);
 
   const postInit = useCallback(() => {
     const frame = iframeRef.current?.contentWindow;
@@ -161,7 +165,7 @@ export function SpdDungeonEmbed({
 
   useEffect(() => {
     if (iframeReady) postInit();
-  }, [iframeReady, postInit, usePremiumHero]);
+  }, [iframeReady, postInit, runHeroSkinId, healthPotions, manaPotions]);
 
   const handleIframeLoad = () => {
     postInit();
@@ -173,16 +177,16 @@ export function SpdDungeonEmbed({
   if (bundleMissing) {
     return (
       <div className="spd-embed spd-embed--missing raven-panel">
-        <h3 className="spd-embed__title">Dungeon bundle belum di-build</h3>
+        <h3 className="spd-embed__title">Dungeon bundle not built</h3>
         <p className="spd-embed__copy">
-          Game asli Shattered Pixel Dungeon (TeaVM) perlu di-compile sekali. Butuh JDK 17+.
+          Shattered Pixel Dungeon (TeaVM) must be compiled once. Requires JDK 17+.
         </p>
         <pre className="spd-embed__cmd">npm run build:spd</pre>
         <p className="spd-embed__copy">
-          Atau jalankan dev dengan auto-check: <code>npm run dev:spd</code>
+          Or run dev with auto-check: <code>npm run dev:spd</code>
         </p>
         <PixelButton variant="default" onClick={onAbandon}>
-          ← Kembali ke Gate Lobby
+          ← Back to Gate Lobby
         </PixelButton>
       </div>
     );
@@ -215,7 +219,7 @@ export function SpdDungeonEmbed({
         src={iframeSrc}
         allow="autoplay; fullscreen"
         onLoad={handleIframeLoad}
-        onError={() => setLoadError('Gagal memuat dungeon web bundle.')}
+        onError={() => setLoadError('Failed to load dungeon web bundle.')}
       />
     </div>
   );

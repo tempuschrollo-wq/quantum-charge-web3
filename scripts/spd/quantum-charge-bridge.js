@@ -35,11 +35,15 @@
             ownedPremiumSkins: payload.ownedPremiumSkins || [],
             premiumUnlocked: payload.premiumUnlocked === true,
             premiumSkinId: payload.premiumSkinId || null,
-            heroSkinId: payload.heroSkinId || null,
+            heroSkinId: payload.heroSkinId || payload.runHeroSkinId || null,
+            runHeroSkinId: payload.runHeroSkinId || payload.heroSkinId || null,
             usePremium: payload.usePremium === true,
             hpBonus: power.hpBonus | 0,
             strBonus: power.strBonus | 0,
             defBonus: power.defBonus | 0,
+            healthPotions: (payload.healthPotions | 0) || 0,
+            manaPotions: (payload.manaPotions | 0) || 0,
+            foodBuffId: payload.foodBuffId || null,
         };
     }
 
@@ -59,6 +63,9 @@
             hpBonus: 0,
             strBonus: 0,
             defBonus: 0,
+            healthPotions: 0,
+            manaPotions: 0,
+            foodBuffId: null,
         };
     }
 

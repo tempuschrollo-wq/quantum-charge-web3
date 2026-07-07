@@ -8,6 +8,8 @@ package com.shatteredpixel.shatteredpixeldungeon.quantumcharge;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfMindVision;
 import com.watabou.noosa.Game;
 
 public final class QuantumCharge {
@@ -64,5 +66,21 @@ public final class QuantumCharge {
 		hero.HTBoost += s.hpBonus;
 		hero.STR += s.strBonus;
 		hero.updateHT(true);
+		grantStartingPotions(hero, s);
+	}
+
+	private static void grantStartingPotions(Hero hero, QuantumChargeSession s) {
+		for (int i = 0; i < s.healthPotions; i++) {
+			PotionOfHealing potion = new PotionOfHealing();
+			if (!potion.collect(hero.belongings.backpack)) {
+				break;
+			}
+		}
+		for (int i = 0; i < s.manaPotions; i++) {
+			PotionOfMindVision potion = new PotionOfMindVision();
+			if (!potion.collect(hero.belongings.backpack)) {
+				break;
+			}
+		}
 	}
 }

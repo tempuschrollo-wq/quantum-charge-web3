@@ -473,7 +473,9 @@ public class WebPlatformSupport extends PlatformSupport {
 				readInitInt("targetDepth", 5),
 				readInitInt("hpBonus", 0),
 				readInitInt("strBonus", 0),
-				readInitInt("defBonus", 0)
+				readInitInt("defBonus", 0),
+				readInitInt("healthPotions", 0),
+				readInitInt("manaPotions", 0)
 		);
 	}
 

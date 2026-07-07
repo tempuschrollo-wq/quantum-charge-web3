@@ -12,7 +12,7 @@ export const SPD_PREMIUM_HERO_IDS: Record<ActiveArchetypeId, string> = {
 
 /** Alternate premium skins that also unlock the archetype premium slot */
 export const SPD_PREMIUM_ALTERNATES: Record<ActiveArchetypeId, string[]> = {
-  fighter: ['gremory'],
+  fighter: ['gremory', 'julio'],
   archer: ['maria'],
   mage: ['roxxy'],
 };

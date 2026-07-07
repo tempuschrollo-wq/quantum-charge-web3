@@ -36,8 +36,12 @@ export interface SpdInitPayload {
   premiumUnlocked: boolean;
   premiumSkinId: string | null;
   heroSkinId: string | null;
+  runHeroSkinId: string | null;
   usePremium: boolean;
   power: SpdPowerPayload;
+  healthPotions: number;
+  manaPotions: number;
+  foodBuffId: string | null;
 }
 
 export type SpdInboundMessage =

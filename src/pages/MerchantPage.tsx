@@ -37,7 +37,8 @@ export function MerchantPage() {
           <Panel>
             <p className="merchant-tips__title">Tips</p>
             <ul className="merchant-tips__list">
-              <li>Potions auto-use when HP ≤ 30% or MP ≤ 25% in dungeons.</li>
+              <li>Potions are added to your SPD backpack when a dungeon run starts (up to 15 each).</li>
+              <li>Food buffs apply to your next dungeon run — buy before entering the gate.</li>
               <li>Upgrade gear on Character — burn $QUC to power up slots.</li>
               <li>Premium heroes are in the Hero Gallery.</li>
             </ul>

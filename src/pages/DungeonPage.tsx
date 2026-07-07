@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PageLayout } from '@/components/ui/PageLayout';
+import { DungeonHeroPicker } from '@/components/dungeon/DungeonHeroPicker';
 import { DungeonLobby } from '@/components/dungeon/DungeonLobby';
+import { DungeonRunSupplies } from '@/components/dungeon/DungeonRunSupplies';
 import { SpdDungeonEmbed } from '@/components/dungeon/SpdDungeonEmbed';
 import { DungeonRewardSummary } from '@/components/dungeon/DungeonCooldownBanner';
 import { DungeonHistory, DungeonStatsPanel } from '@/components/dungeon/DungeonHistory';
@@ -9,7 +11,12 @@ import { useEnergy } from '@/hooks/useEnergy';
 import { usePlayerStore } from '@/stores/playerStore';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Panel';
-import { gateTargetDepth, isPremiumUnlockedForArchetype } from '@/lib/spd/heroBridge';
+import { gateTargetDepth } from '@/lib/spd/heroBridge';
+import {
+  computeSpdPotionGrant,
+  defaultDungeonHeroSkinId,
+  getDungeonHeroOptions,
+} from '@/lib/spd/runHero';
 import { getMinGearLevelForDungeon } from '@/utils/gear';
 import type { SpdRunEndPayload } from '@/lib/spd/messages';
 
@@ -26,29 +33,34 @@ export function DungeonPage() {
     lastResult,
     startDungeon,
     endSpdDungeon,
+    potions,
   } = useDungeon();
 
   const { energyStatus } = useEnergy(dungeonEnergy);
   const player = usePlayerStore((s) => s.player);
   const gears = usePlayerStore((s) => s.gears);
+  const applyPlayerUpdate = usePlayerStore((s) => s.applyPlayerUpdate);
+  const consumeFoodBuffRun = usePlayerStore((s) => s.consumeFoodBuffRun);
 
   const [selectedDungeonLevel, setSelectedDungeonLevel] = useState(1);
+  const [selectedRunHeroId, setSelectedRunHeroId] = useState<string | null>(null);
+  const [runPotionGrant, setRunPotionGrant] = useState({ health: 0, mana: 0 });
   const [inRun, setInRun] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
   const [runEndError, setRunEndError] = useState<string | null>(null);
   const [runRewards, setRunRewards] = useState({ kills: 0, gold: 0, exp: 0, depth: 0 });
-  const [usePremiumHero, setUsePremiumHero] = useState(false);
   const endingRef = useRef(false);
 
   const inDungeon = Boolean(activeSession);
   const targetDepth = gateTargetDepth(selectedDungeonLevel);
   const hasArchetype = Boolean(player?.archetype);
   const selectedDungeon = dungeons.find((d) => d.dungeonLevel === selectedDungeonLevel);
+  const dungeonHeroes = useMemo(() => getDungeonHeroOptions(player), [player]);
 
-  const premiumUnlocked = useMemo(() => {
-    if (!player?.archetype) return false;
-    return isPremiumUnlockedForArchetype(player.archetype, player.ownedPremiumSkins ?? []);
-  }, [player]);
+  useEffect(() => {
+    const next = defaultDungeonHeroSkinId(player);
+    if (next) setSelectedRunHeroId(next);
+  }, [player?.id, player?.heroSkinId, player?.ownedPremiumSkins, player?.battlePassOwned]);
 
   useEffect(() => {
     if (inDungeon && activeSession) {
@@ -100,6 +112,11 @@ export function DungeonPage() {
       return;
     }
 
+    if (!selectedRunHeroId) {
+      setStartError('Choose a hero for this run.');
+      return;
+    }
+
     const required = getMinGearLevelForDungeon(selectedDungeonLevel);
     const minGear = Math.min(
       gears.weapon.level,
@@ -112,11 +129,25 @@ export function DungeonPage() {
       return;
     }
 
+    const healthGrant = computeSpdPotionGrant(player.healthPotion);
+    const manaGrant = computeSpdPotionGrant(player.manaPotion);
+    setRunPotionGrant({ health: healthGrant, mana: manaGrant });
+
     if (!inDungeon) {
       const result = await startDungeon(selectedDungeonLevel);
       if (!result.success) {
         setStartError(result.message);
         return;
+      }
+
+      if (healthGrant > 0 || manaGrant > 0) {
+        applyPlayerUpdate({
+          healthPotion: player.healthPotion - healthGrant,
+          manaPotion: player.manaPotion - manaGrant,
+        });
+      }
+      if (player.activeFoodBuff) {
+        consumeFoodBuffRun();
       }
     }
 
@@ -134,7 +165,7 @@ export function DungeonPage() {
   };
 
   if (inRun) {
-    if (!player?.archetype) {
+    if (!player?.archetype || !selectedRunHeroId) {
       return (
         <PageLayout title="Dungeon Gate" subtitle="Character setup required">
           <Panel>
@@ -174,37 +205,42 @@ export function DungeonPage() {
           </div>
         </div>
 
-        {premiumUnlocked && (
-          <div className="spd-embed__hero-toggle qc-panel">
-            <label className="spd-embed__hero-toggle-label">
-              <input
-                type="checkbox"
-                checked={usePremiumHero}
-                onChange={(e) => setUsePremiumHero(e.target.checked)}
-              />
-              Use premium hero (QC stat bonus)
-            </label>
-          </div>
-        )}
+        <div className="dungeon-run-layout">
+          <DungeonRunSupplies
+            healthPotion={player.healthPotion}
+            manaPotion={player.manaPotion}
+            gold={player.gold}
+            qucBalance={player.qucBalance}
+            gears={gears}
+            activeFoodBuff={player.activeFoodBuff}
+            healthGrant={runPotionGrant.health}
+            manaGrant={runPotionGrant.mana}
+          />
 
-        <SpdDungeonEmbed
-          key={`${activeSession?.sessionId ?? 'local'}-${selectedDungeonLevel}`}
-          player={player}
-          gears={gears}
-          dungeonLevel={selectedDungeonLevel}
-          sessionId={activeSession?.sessionId}
-          usePremiumHero={usePremiumHero}
-          onRunUpdate={handleRunUpdate}
-          onComplete={handleSpdEnd}
-          onDeath={handleSpdEnd}
-          onAbandon={() => void finishRun()}
-        />
+          <SpdDungeonEmbed
+            key={`${activeSession?.sessionId ?? 'local'}-${selectedDungeonLevel}-${selectedRunHeroId}`}
+            player={player}
+            gears={gears}
+            dungeonLevel={selectedDungeonLevel}
+            sessionId={activeSession?.sessionId}
+            runHeroSkinId={selectedRunHeroId}
+            healthPotions={runPotionGrant.health}
+            manaPotions={runPotionGrant.mana}
+            onRunUpdate={handleRunUpdate}
+            onComplete={handleSpdEnd}
+            onDeath={handleSpdEnd}
+            onAbandon={() => void finishRun()}
+          />
+        </div>
 
         {runEndError && <p className="dungeon-start-error">{runEndError}</p>}
         <DungeonRewardSummary result={lastResult} />
       </div>
     );
   }
+
+  const previewHealthGrant = player ? computeSpdPotionGrant(player.healthPotion) : 0;
+  const previewManaGrant = player ? computeSpdPotionGrant(player.manaPotion) : 0;
 
   return (
     <PageLayout
@@ -227,6 +263,28 @@ export function DungeonPage() {
         onEnterField={() => void handleEnter()}
         enterLabel="Enter quantum dungeon"
       />
+
+      {player && dungeonHeroes.length > 0 && (
+        <DungeonHeroPicker
+          heroes={dungeonHeroes}
+          selectedId={selectedRunHeroId}
+          onSelect={setSelectedRunHeroId}
+        />
+      )}
+
+      {player && (
+        <DungeonRunSupplies
+          healthPotion={potions.healthPotion}
+          manaPotion={potions.manaPotion}
+          gold={player.gold}
+          qucBalance={player.qucBalance}
+          gears={gears}
+          activeFoodBuff={player.activeFoodBuff}
+          healthGrant={previewHealthGrant}
+          manaGrant={previewManaGrant}
+          compact={false}
+        />
+      )}
 
       {startError && <p className="dungeon-start-error">{startError}</p>}
 

@@ -19,6 +19,8 @@ public final class QuantumChargeSession {
 	public int hpBonus;
 	public int strBonus;
 	public int defBonus;
+	public int healthPotions;
+	public int manaPotions;
 
 	private static final QuantumChargeSession INSTANCE = new QuantumChargeSession();
 
@@ -39,7 +41,9 @@ public final class QuantumChargeSession {
 			int targetDepth,
 			int hpBonus,
 			int strBonus,
-			int defBonus
+			int defBonus,
+			int healthPotions,
+			int manaPotions
 	) {
 		QuantumChargeSession s = get();
 		s.archetype = archetype != null ? archetype : "fighter";
@@ -50,9 +54,11 @@ public final class QuantumChargeSession {
 		s.gateLevel = Math.max(1, gateLevel);
 		s.targetDepth = Math.max(4, targetDepth);
 		s.gateRunEnded = false;
-		s.hpBonus = Math.max(0, Math.min(8, hpBonus));
-		s.strBonus = Math.max(0, Math.min(5, strBonus));
-		s.defBonus = Math.max(0, Math.min(4, defBonus));
+		s.hpBonus = Math.max(0, Math.min(15, hpBonus));
+		s.strBonus = Math.max(0, Math.min(12, strBonus));
+		s.defBonus = Math.max(0, Math.min(10, defBonus));
+		s.healthPotions = Math.max(0, Math.min(15, healthPotions));
+		s.manaPotions = Math.max(0, Math.min(15, manaPotions));
 	}
 
 	private static HeroClass parseClass(String name) {
@@ -93,6 +99,6 @@ public final class QuantumChargeSession {
 	}
 
 	public static String premiumLockMessage() {
-		return "Premium hero terkunci. Beli di Quantum Charge Hub ($5 USDC).";
+		return "Premium hero locked. Unlock heroes in Quantum Charge Hero Gallery.";
 	}
 }

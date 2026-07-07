@@ -26,7 +26,7 @@ export function computeSpdPowerBonuses(input: {
   usePremium: boolean;
   player?: Player | null;
 }): SpdPowerBonuses {
-  const skin = input.usePremium ? getHeroSkin(input.heroSkinId) : undefined;
+  const skin = getHeroSkin(input.heroSkinId) ?? undefined;
   const stats = applySkinStatBonus(
     input.baseStats ?? { attack: 0, defense: 0, intelligence: 0, agility: 0 },
     skin,
