@@ -88,7 +88,7 @@ export async function fetchLeaderboardStandings(
       : null,
     enrolled: Boolean(payload.enrolled),
     battlePassRequired: Boolean(payload.battlePassRequired ?? true),
-    poolTotalQuc: Number(payload.poolTotalQuc ?? 36000),
+    poolTotalQuc: Number(payload.poolTotalQuc ?? 10_000_000),
     rewardTiers: Array.isArray(payload.rewardTiers)
       ? (payload.rewardTiers as { rank: number; quc: number }[])
       : [],

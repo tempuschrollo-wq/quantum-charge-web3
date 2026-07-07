@@ -2,6 +2,8 @@ import type { LeaderboardCategory } from '@/lib/leaderboard/config';
 import {
   LEADERBOARD_CATEGORY_META,
   LEADERBOARD_REWARD_TIERS,
+  getLeaderboardRewardForRank,
+  isLeaderboardPrizeRank,
 } from '@/lib/leaderboard/config';
 import type { LeaderboardCategoryData } from '@/lib/api/leaderboard';
 import { Panel } from '@/components/ui/Panel';
@@ -29,7 +31,7 @@ export function LeaderboardCategoryTable({
     <Panel title={meta.label} className="leaderboard-category">
       <p className="leaderboard-category__hint">{meta.hint}</p>
 
-      <div className="leaderboard-category__prizes">
+      <div className="leaderboard-category__prizes" aria-label="Prize breakdown top 20">
         {LEADERBOARD_REWARD_TIERS.map((tier) => (
           <span key={tier.rank} className="leaderboard-category__prize">
             #{tier.rank} {formatQuc(tier.quc)}
@@ -45,6 +47,13 @@ export function LeaderboardCategoryTable({
               ? formatQuc(data.myRank.score)
               : data.myRank.score}
           </strong>
+          {isLeaderboardPrizeRank(data.myRank.rank) && (
+            <>
+              {' '}
+              · Prize{' '}
+              <strong>{formatQuc(getLeaderboardRewardForRank(data.myRank.rank) ?? 0)}</strong>
+            </>
+          )}
         </p>
       )}
 
@@ -55,19 +64,21 @@ export function LeaderboardCategoryTable({
               <th>#</th>
               <th>Player</th>
               <th>{meta.scoreLabel}</th>
+              <th>Prize</th>
             </tr>
           </thead>
           <tbody>
             {data.rows.length === 0 ? (
               <tr>
-                <td colSpan={3} className="leaderboard-table__empty">
+                <td colSpan={4} className="leaderboard-table__empty">
                   No entries yet — be the first!
                 </td>
               </tr>
             ) : (
               data.rows.map((row) => {
                 const isYou = row.playerId === highlightPlayerId;
-                const isPrize = row.rank <= 3;
+                const isPrize = isLeaderboardPrizeRank(row.rank);
+                const prizeQuc = getLeaderboardRewardForRank(row.rank);
                 return (
                   <tr
                     key={`${category}-${row.playerId}`}
@@ -96,6 +107,9 @@ export function LeaderboardCategoryTable({
                       {category === 'player_level' && row.secondaryScore > 0 && (
                         <span className="leaderboard-table__sub"> · {row.secondaryScore} EXP</span>
                       )}
+                    </td>
+                    <td className="leaderboard-table__prize-cell">
+                      {prizeQuc ? formatQuc(prizeQuc) : '—'}
                     </td>
                   </tr>
                 );

@@ -65,6 +65,7 @@ export function BattlePassPanel() {
               {hero.statBonus.intelligence} · AGI +{hero.statBonus.agility}
             </li>
             <li>Counts as a premium hero — unlocks free archetype swapping</li>
+            <li>Season 1 leaderboard entry — compete for 10M $QUC prize pool</li>
           </ul>
 
           <div className="battle-pass-panel__actions">

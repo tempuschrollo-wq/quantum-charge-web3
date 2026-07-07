@@ -1,7 +1,11 @@
 import { Button } from '@/components/ui/Button';
 import { CountdownDisplay, useSeasonCountdown } from '@/components/leaderboard/LeaderboardCountdown';
 import { LEADERBOARD_HERO_BG } from '@/lib/assets/gameAssets';
-import { LEADERBOARD_POOL_TOTAL } from '@/lib/leaderboard/config';
+import {
+  LEADERBOARD_POOL_PER_CATEGORY,
+  LEADERBOARD_POOL_TOTAL,
+  LEADERBOARD_PRIZE_RANK_COUNT,
+} from '@/lib/leaderboard/config';
 import { formatQuc } from '@/utils/gear';
 
 interface LeaderboardHeroBannerProps {
@@ -50,7 +54,8 @@ export function LeaderboardHeroBanner({
               <span className="leaderboard-hero-banner__prize-label">Total prize pool</span>
               <strong className="leaderboard-hero-banner__prize-value">{formatQuc(LEADERBOARD_POOL_TOTAL)}</strong>
               <span className="leaderboard-hero-banner__prize-detail">
-                Top 3 per track · 10k / 5k / 3k $QUC
+                {formatQuc(LEADERBOARD_POOL_PER_CATEGORY)} per track · Top {LEADERBOARD_PRIZE_RANK_COUNT} per
+                track · 40 winners total
               </span>
             </div>
 

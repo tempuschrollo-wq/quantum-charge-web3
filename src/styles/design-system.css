@@ -2538,22 +2538,24 @@
 .leaderboard-page__stage {
   position: relative;
   width: 100%;
-  /* reserve space below for overlapped leaderboard tables */
-  padding-bottom: calc(100% * 9 / 16 * 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: var(--qc-space-4);
 }
 
 .leaderboard-hero-banner {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
+  max-height: min(42vh, 320px);
   border-radius: var(--qc-radius-md);
   overflow: hidden;
   background-color: #0a0612;
-  background-size: contain;
+  background-size: cover;
   background-repeat: no-repeat;
   background-position: center center;
   border: 1px solid var(--qc-border-subtle);
-  margin-bottom: 0;
+  flex-shrink: 0;
 }
 
 .leaderboard-hero-banner__overlay {
@@ -2687,22 +2689,27 @@
 .leaderboard-page__grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--qc-space-3);
+  gap: var(--qc-space-4);
+  align-items: start;
 }
 
 .leaderboard-page__grid--overlap {
+  /* legacy — no longer used */
   position: relative;
   z-index: 2;
-  /* pull up ~30% of 16:9 banner height */
-  margin-top: calc(-100% * 9 / 16 * 0.3);
-  padding: 0 var(--qc-space-1);
+  margin-top: 0;
+  padding: 0;
 }
 
 .leaderboard-page__grid--overlap .leaderboard-category {
-  background: rgba(12, 8, 22, 0.94);
-  backdrop-filter: blur(8px);
-  border-color: rgba(124, 92, 255, 0.25);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  background: var(--qc-surface-1);
+  backdrop-filter: none;
+  border-color: var(--qc-border);
+  box-shadow: none;
+}
+
+.leaderboard-category {
+  min-width: 0;
 }
 
 @media (max-width: 900px) {
@@ -2714,6 +2721,10 @@
       rgba(8, 4, 18, 0.75) 55%,
       rgba(8, 4, 18, 0.95) 100%
     );
+  }
+
+  .leaderboard-category__prizes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .leaderboard-page__grid {
@@ -2737,18 +2748,20 @@
 }
 
 .leaderboard-category__prizes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--qc-space-2);
-  margin-bottom: var(--qc-space-2);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--qc-space-1);
+  margin-bottom: var(--qc-space-3);
 }
 
 .leaderboard-category__prize {
-  font-size: 0.75rem;
-  padding: 0.2rem 0.5rem;
+  font-size: 0.6875rem;
+  padding: 0.25rem 0.4rem;
   border-radius: var(--qc-radius-sm);
   background: var(--qc-surface-raised);
   border: 1px solid var(--qc-border-subtle);
+  text-align: center;
+  white-space: nowrap;
 }
 
 .leaderboard-category__you {
@@ -2790,6 +2803,13 @@
 
 .leaderboard-table__row--prize {
   background: rgba(244, 197, 66, 0.06);
+}
+
+.leaderboard-table__prize-cell {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--qc-quc);
+  white-space: nowrap;
 }
 
 .leaderboard-table__name {

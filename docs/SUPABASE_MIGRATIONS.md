@@ -37,6 +37,10 @@ Tips: rename tab sebelum Run, misalnya `004 dungeon sessions`.
 | 18 | `017_player_progress_sync.sql` | Monster Fields persist, normalize level/exp |
 | 19 | `018_promo_wallets.sql` | Promo/ad wallets — battle pass + gear Lv10 |
 | 20 | `019_promo_wallet_tiers.sql` | Promo tiers full/starter + seed ad wallets |
+| 21 | `020_leaderboard.sql` | Season leaderboard (Battle Pass entry) |
+| 22 | `021_leaderboard_season1_dates.sql` | Season 1 end date |
+| 23 | `022_leaderboard_top10_2m.sql` | Top 10 prizes · 2M $QUC pool (superseded by 023) |
+| 24 | `023_leaderboard_top20_10m.sql` | **Top 20 prizes · 10M $QUC pool (5M per track)** |
 
 ### Cara run (sama setiap langkah)
 

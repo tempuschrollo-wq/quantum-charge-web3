@@ -62,7 +62,7 @@ export function LeaderboardPage({ onGoHeroGallery }: LeaderboardPageProps) {
       />
 
       {!isOfflineMode && !isLoading && standings?.season && (
-        <div className="leaderboard-page__grid leaderboard-page__grid--overlap">
+        <div className="leaderboard-page__grid">
           <LeaderboardCategoryTable
             category="dungeon_quc"
             data={standings.categories.dungeon_quc}
@@ -78,7 +78,7 @@ export function LeaderboardPage({ onGoHeroGallery }: LeaderboardPageProps) {
 
       {!isOfflineMode && !isLoading && !standings?.season && (
         <p className="leaderboard-page__fallback">
-          Rankings load from the server after migration <code>020_leaderboard.sql</code> is applied.
+          Rankings load from the server after migration <code>023_leaderboard_top20_10m.sql</code> is applied.
         </p>
       )}
       </div>
