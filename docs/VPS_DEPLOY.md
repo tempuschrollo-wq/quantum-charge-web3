@@ -46,6 +46,17 @@ npm run build:spd   # Linux VPS — uses bash + JDK 17 (not PowerShell)
 sudo systemctl reload nginx
 ```
 
+**SPA routes** (`/whitepaper`, etc.) need nginx to fall back to `index.html`:
+
+```nginx
+location / {
+    root /home/quantumcharge/quantum-charge/dist;
+    try_files $uri $uri/ /index.html;
+}
+```
+
+Without `try_files ... /index.html`, direct URLs like `/whitepaper` serve the game shell from cache or 404.
+
 **SPD build on VPS** requires Java 17:
 
 ```bash

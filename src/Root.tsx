@@ -1,14 +1,18 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { App } from '@/App';
 import { WhitepaperPage } from '@/pages/WhitepaperPage';
 
+const router = createBrowserRouter([
+  {
+    path: '/whitepaper',
+    element: <WhitepaperPage />,
+  },
+  {
+    path: '*',
+    element: <App />,
+  },
+]);
+
 export function Root() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/whitepaper" element={<WhitepaperPage />} />
-        <Route path="/*" element={<App />} />
-      </Routes>
-    </BrowserRouter>
-  );
+  return <RouterProvider router={router} />;
 }
