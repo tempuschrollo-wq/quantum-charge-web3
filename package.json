@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "vite",
     "dev:spd": "npm run ensure:spd && vite",
-    "ensure:spd": "powershell -ExecutionPolicy Bypass -File scripts/ensure-spd.ps1",
+    "ensure:spd": "node scripts/ensure-spd-runner.mjs",
     "build": "tsc -b && vite build",
-    "build:spd": "powershell -ExecutionPolicy Bypass -File scripts/build-spd.ps1",
+    "build:spd": "node scripts/build-spd-runner.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

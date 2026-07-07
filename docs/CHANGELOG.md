@@ -45,7 +45,7 @@ git pull origin main
 # .env must include VITE_SOLANA_RPC_URL (Helius) — see docs/HELIUS_RPC_SETUP.md
 bash scripts/vps-env-check.sh
 npm run build
-npm run build:spd   # required for in-dungeon potions
+npm run build:spd   # required for in-dungeon potions (Linux: bash + JDK 17)
 sudo systemctl reload nginx
 ```
 

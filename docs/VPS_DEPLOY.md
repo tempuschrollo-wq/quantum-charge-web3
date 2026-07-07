@@ -42,7 +42,15 @@ VITE_PROMO_WALLETS_STARTER=CEcoT2vURsZm77owY94PeFo3CfJFoD68h372wzfZvJKG
 ```bash
 bash scripts/vps-env-check.sh
 npm run build
+npm run build:spd   # Linux VPS — uses bash + JDK 17 (not PowerShell)
 sudo systemctl reload nginx
+```
+
+**SPD build on VPS** requires Java 17:
+
+```bash
+sudo apt update && sudo apt install -y openjdk-17-jdk
+java -version
 ```
 
 **Helius API key (first time):** follow **`docs/HELIUS_RPC_SETUP.md`** — signup → copy UUID key → paste into `VITE_SOLANA_RPC_URL` → rebuild.
